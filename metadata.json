@@ -4,11 +4,10 @@
   "uuid": "supergfxctl-gex@asus-linux.org",
   "uuid-dev": "supergfxctl-gex-dev@asus-linux.org",
   "settings-schema": "org.gnome.shell.extensions.supergfxctl-gex",
-  "version": "1.0.0",
+  "version": "1.0.42",
   "shell-version": [
     "40",
     "41",
-    "42",
-    "43"
+    "42"
   ]
 }
