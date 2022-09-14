@@ -6,9 +6,6 @@
   "settings-schema": "org.gnome.shell.extensions.supergfxctl-gex",
   "version": "1.0.0",
   "shell-version": [
-    "40",
-    "41",
-    "42",
     "43"
   ]
 }

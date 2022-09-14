@@ -4,12 +4,13 @@ declare var ext: any;
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 
 const { Gio, GLib, GObject, St } = imports.gi;
-const { panelMenu, popupMenu } = imports.ui;
+const { popupMenu } = imports.ui;
+const { QuickMenuToggle, SystemIndicator } = imports.ui.quickSettings;
 
 //@ts-ignore
 const Log = Me.imports.modules.log;
 //@ts-ignore
-const Resources = Me.imports.modules.resources;
+import * as Resources from './resources';
 
 export const Title = "supergfxctl";
 
@@ -48,8 +49,22 @@ const acls: boolean[][] = [
   [true, true, true, true, true, true] // egpu
 ];
 
+export const gpuModeIndicator43 = GObject.registerClass(
+    class gpuModeIndicator43 extends SystemIndicator {
+        _init() {
+            super._init();
+  
+            this._indicator = this._addIndicator();
+            
+            this._indicator.visible = true;
+
+            this.quickSettingsItems.push(quickToggles);
+        }
+    }
+  );
+    
 export const gpuModeIndicator = GObject.registerClass(
-  class gpuModeIndicator extends panelMenu.SystemIndicator {
+  class gpuModeIndicator extends QuickMenuToggle {
     connected:boolean = false;
     pollerDelayTicks: number = 0;
     timeoutPollerGpuPower: number | null = null;
@@ -83,34 +98,19 @@ export const gpuModeIndicator = GObject.registerClass(
           } else {
             try {
               this.connected = true;
-              this.connectSignal();
-              this.getSupported();
-              this.getVendor();
-              this.getGfxMode();
-              this.getGpuPower();
 
-              this._indicator = new St.Icon({
-                gicon: Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`),
-                style_class: 'supergfxctl-gex panel-icon'
-              });
-              this.add_actor(this._indicator);
-              
-              this._indicator.visible = true;
-              this._syncIndicatorsVisible();
+            this.connectSignal();
+            this.getSupported();
+            this.getVendor();
+            this.getGfxMode();
+            this.getGpuPower();
 
-              this._item = new popupMenu.PopupSubMenuMenuItem(
-                `${gfxLabelsMenu[this._lastState]} (${powerLabel[this._powerState]})`,
-                true
-              );
-              
-              this._item.icon.gicon = Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`);
+            this._gpuModeSection = new popupMenu.PopupMenuSection();
+            this.menu.addMenuItem(this._gpuModeSection);
+            this.label = `${gfxLabelsMenu[this._lastState]} (${powerLabel[this._powerState]})`;
+            this.gicon = Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`);
+            this.menu.setHeader(Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`), `${gfxLabelsMenu[this._lastState]} (${powerLabel[this._powerState]})`);
 
-              this._gpuModeSection = new popupMenu.PopupMenuSection();
-              this._item.menu.addMenuItem(this._gpuModeSection);
-              this._item.menu.addMenuItem(
-                new popupMenu.PopupSeparatorMenuItem()
-              );
-              this.menu.addMenuItem(this._item);
 
               this._sync();
             } catch (e) {
@@ -125,9 +125,9 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     _sync() {
-      this._item.visible = this._proxy.g_name_owner !== null;
+    //   this._item.visible = this._proxy.g_name_owner !== null;
 
-      if (!this._item.visible) return;
+    //   if (!this._item.visible) return;
 
       if (this._updateMenu) {
         this._gpuModeSection.removeAll();
@@ -167,13 +167,10 @@ export const gpuModeIndicator = GObject.registerClass(
           )
         );
 
-        // just replacing the icon seemed not enough
-        this.remove_actor(this._indicator);
-        this._indicator = new St.Icon({
-          gicon: Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`),
-          style_class: 'supergfxctl-gex panel-icon'
-        });
-        this.add_actor(this._indicator);
+        this.label = `${gfxLabelsMenu[this._lastState]} (${powerLabel[this._powerState]})`;
+        this.gicon = Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`);
+
+        this.setIndicator();
 
         this._updateMenu = false;
       }
@@ -186,9 +183,16 @@ export const gpuModeIndicator = GObject.registerClass(
         );
       }
 
-      this._item.label.text = `${gfxLabelsMenu[this._lastState]} (${powerLabel[this._powerState]})`;
+      this.menu.setHeader(Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`), `${gfxLabelsMenu[this._lastState]} (${powerLabel[this._powerState]})`);
+    }
 
-      this._item.icon.gicon = Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`);
+    setIndicator() {
+        ext.gpuModeIndicatorInstance.remove_actor(ext.gpuModeIndicatorInstance._indicator);
+        ext.gpuModeIndicatorInstance._indicator = new St.Icon({
+          gicon: Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[quickToggles._lastState]}${(powerLabel[quickToggles._powerState] == 'active' ? '-active' : '')}.svg`),
+          style_class: 'supergfxctl-gex panel-icon system-status-icon'
+        });
+        ext.gpuModeIndicatorInstance.add_actor(ext.gpuModeIndicatorInstance._indicator);
     }
 
     connectSignal() {
@@ -387,3 +391,5 @@ export const gpuModeIndicator = GObject.registerClass(
     }
   }
 );
+
+export const quickToggles = new gpuModeIndicator();
