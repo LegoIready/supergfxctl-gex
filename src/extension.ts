@@ -52,9 +52,7 @@ export class Extension implements IEnableableModule {
 
     disable() {
         // this.gpuModeClient?.stop();
-        GLib.Source.remove(this.gpuModeIndicatorInstance.timeoutPollerGpuPower);
-        this.gpuModeIndicatorInstance.timeoutPollerGpuPower = null;
-        this.gpuModeIndicatorInstance._proxy = null;
+        this.gpuModeIndicatorInstance.stop();
         this.gpuModeIndicatorInstance.destroy();
         this.gpuModeIndicatorInstance = null;
     }

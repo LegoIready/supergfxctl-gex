@@ -354,5 +354,14 @@ export const gpuModeIndicator = GObject.registerClass(
         this._sync();
       }
     }
+
+    stop() {
+      if (this.connected) {
+          this.connected = false;
+          GLib.Source.remove(this.timeoutPollerGpuPower);
+          this.timeoutPollerGpuPower = null;
+          this._proxy = null;
+      }
+    }
   }
 );
