@@ -49,6 +49,7 @@ export class Extension implements IEnableableModule {
 
     disable() {
         Panel.quickToggles.stop();
+        Panel.quickToggles.destroy();
         this.gpuModeIndicatorInstance.destroy();
         this.gpuModeIndicatorInstance = null;
     }

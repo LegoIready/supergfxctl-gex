@@ -9,7 +9,7 @@
   },
   "devDependencies": {},
   "scripts": {
-    "build:clean": "rm -rf _build",
+    "build:clean": "rm -rf _build && rm -rf target",
     "build:compile": "scripts/compile",
     "build:convert": "scripts/convert",
     "build:transpile": "npx tsc",
