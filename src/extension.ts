@@ -9,6 +9,8 @@ const {main, messageTray} = imports.ui;
 
 import * as Log from './modules/log';
 import * as Panel from './modules/panel';
+// @ts-ignore
+import * as Resources from './modules/resources';
 
 import {IEnableableModule} from './interfaces/iEnableableModule';
 
