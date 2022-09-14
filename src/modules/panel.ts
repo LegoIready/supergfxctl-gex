@@ -3,11 +3,6 @@ declare var ext: any;
 //@ts-ignore
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 
-// const { Gio, GLib, GObject, St } = imports.gi;
-// const { main, panelMenu, messageTray, popupMenu } = imports.ui;
-// const PopupMenu = imports.ui.popupMenu;
-// const { SystemIndicator } = imports.ui.quickSettings;
-
 const { Gio, GLib, GObject, St } = imports.gi;
 const { panelMenu, popupMenu } = imports.ui;
 
@@ -15,8 +10,6 @@ const { panelMenu, popupMenu } = imports.ui;
 const Log = Me.imports.modules.log;
 //@ts-ignore
 const Resources = Me.imports.modules.resources;
-// import * as Log from "./log";
-// import * as Resources from "./resources";
 
 export const Title = "supergfxctl";
 
