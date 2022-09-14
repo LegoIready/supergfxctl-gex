@@ -64,6 +64,10 @@ export const gpuModeIndicator = GObject.registerClass(
       this._gpuModeItems = new Map();
       this._updateMenu = true;
 
+      this._createProxy();
+    }
+
+    _createProxy() {
       let xml = Resources.File.DBus("org-supergfxctl-gfx-4");
       this._proxy = new Gio.DBusProxy.makeProxyWrapper(xml)(
         Gio.DBus.system,
@@ -228,6 +232,9 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     getSupported(): boolean {
+      if (!this.connected)
+        this._createProxy();
+
       if (this.connected) {
         try {
           let supported = this._proxy.SupportedSync();
@@ -251,6 +258,9 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     getVendor(): string {
+      if (!this.connected)
+        this._createProxy();
+
       if (this.connected) {
         try {
           this._vendor = this._proxy.VendorSync();
@@ -263,6 +273,9 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     getGfxMode(): number {
+      if (!this.connected)
+        this._createProxy();
+
       if (this.connected) {
         try {
           this._lastState = parseInt(this._proxy.ModeSync());
@@ -277,6 +290,9 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     setGfxMode(mode: number) {
+      if (!this.connected)
+        this._createProxy();
+
       if (this.connected) {
         try {
           this._proxy.SetModeSync(mode);
@@ -295,6 +311,9 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     getGpuPower() {
+      if (!this.connected)
+        this._createProxy();
+
       if (this.connected) {
         try {
           this._powerState = parseInt(
@@ -311,6 +330,9 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     pollerGpuPower() {
+      if (!this.connected)
+        this._createProxy();
+
       if (this.connected && this.pollerDelayTicks <= 0) {
         try {
           this.getGpuPower();
