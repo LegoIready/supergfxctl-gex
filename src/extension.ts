@@ -7,10 +7,7 @@ const Me = imports.misc.extensionUtils.getCurrentExtension();
 const { Gio, GLib } = imports.gi;
 const {main, messageTray} = imports.ui;
 
-// const {Gio} = imports.gi;
-
 import * as Log from './modules/log';
-// import * as GfxMode from './modules/gfx_mode';
 import * as Panel from './modules/panel';
 
 import {IEnableableModule} from './interfaces/iEnableableModule';
@@ -51,8 +48,9 @@ export class Extension implements IEnableableModule {
     }
 
     disable() {
-        // this.gpuModeClient?.stop();
         this.gpuModeIndicatorInstance.stop();
+        this.gpuModeIndicatorInstance.menu.destroy();
+        this.gpuModeIndicatorInstance.menu = null;
         this.gpuModeIndicatorInstance.destroy();
         this.gpuModeIndicatorInstance = null;
     }
