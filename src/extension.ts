@@ -1,5 +1,5 @@
 declare const global: any, imports: any;
-declare var ext: Extension;
+declare var supergfxctlGexExtensionInstance: Extension;
 const Main = imports.ui.main;
 // @ts-ignore
 const Me = imports.misc.extensionUtils.getCurrentExtension();
@@ -21,7 +21,7 @@ export class Extension implements IEnableableModule {
     // nothing
   }
 
-  enable() {
+  async enable() {
     Gio.Resource.load(
         `${Me.path}/resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource`
     )._register();
@@ -36,15 +36,18 @@ export class Extension implements IEnableableModule {
     if (this.systemMenu._powerProfiles) {
       // removing the power item and adding it afterwards
       // any ability to change the positions of childs?
-      this.gpuModeIndicatorInstance = new Panel.gpuModeIndicator43();
-      this.systemMenu._indicators.remove_child(this.systemMenu._system);
-      this.systemMenu._indicators.add_child(this.gpuModeIndicatorInstance);
-
-      this.systemMenu._addItems(
-        this.gpuModeIndicatorInstance.quickSettingsItems
-      );
-
-      this.systemMenu._indicators.add_child(this.systemMenu._system);
+      await Panel.quickToggles.initManual();
+      if (Panel.quickToggles.connected){
+        this.gpuModeIndicatorInstance = new Panel.gpuModeIndicator43();
+        this.systemMenu._indicators.remove_child(this.systemMenu._system);
+        this.systemMenu._indicators.add_child(this.gpuModeIndicatorInstance);
+  
+        this.systemMenu._addItems(
+          this.gpuModeIndicatorInstance.quickSettingsItems
+        );
+  
+        this.systemMenu._indicators.add_child(this.systemMenu._system);
+      }
     }
   }
 

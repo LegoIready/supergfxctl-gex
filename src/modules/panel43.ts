@@ -1,5 +1,5 @@
 declare const global: any, imports: any;
-declare var ext: any;
+declare var supergfxctlGexExtensionInstance: any;
 //@ts-ignore
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 
@@ -98,13 +98,11 @@ export const gpuModeIndicator43 = GObject.registerClass(
     _init() {
       super._init();
 
-      if (quickToggles.initManual()) {
-        this._indicator = this._addIndicator();
+      this._indicator = this._addIndicator();
   
-        this._indicator.visible = true;
-  
-        this.quickSettingsItems.push(quickToggles);
-      }
+      this._indicator.visible = true;
+
+      this.quickSettingsItems.push(quickToggles);
     }
   }
 );
@@ -123,11 +121,11 @@ export const gpuModeIndicator = GObject.registerClass(
       super._init();
     }
 
-    initManual() {
+    async initManual() {
       this._gpuModeItems = new Map();
       this._updateMenu = true;
 
-      this._createProxy();
+      await this._createProxy();
     }
 
     _createProxy() {
@@ -292,21 +290,21 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     setIndicator() {
-      ext.gpuModeIndicatorInstance.remove_actor(
-        ext.gpuModeIndicatorInstance._indicator
+      supergfxctlGexExtensionInstance.gpuModeIndicatorInstance.remove_actor(
+        supergfxctlGexExtensionInstance.gpuModeIndicatorInstance._indicator
       );
 
-      ext.gpuModeIndicatorInstance._indicator.gicon = Resources.getIcon(
+      supergfxctlGexExtensionInstance.gpuModeIndicatorInstance._indicator.gicon = Resources.getIcon(
         `gpu-${gfxLabels[
           quickToggles._lastState
         ]}${powerLabel[quickToggles._powerState] == "active"
           ? "-active"
           : ""}`
       );
-      ext.gpuModeIndicatorInstance._indicator.style_class = "supergfxctl-gex panel-icon system-status-icon";
+      supergfxctlGexExtensionInstance.gpuModeIndicatorInstance._indicator.style_class = "supergfxctl-gex panel-icon system-status-icon";
 
-      ext.gpuModeIndicatorInstance.add_actor(
-        ext.gpuModeIndicatorInstance._indicator
+      supergfxctlGexExtensionInstance.gpuModeIndicatorInstance.add_actor(
+        supergfxctlGexExtensionInstance.gpuModeIndicatorInstance._indicator
       );
     }
 
@@ -422,7 +420,7 @@ export const gpuModeIndicator = GObject.registerClass(
           return true;
         } catch (e) {
           Log.error("Graphics Mode DBus switching failed!", e);
-          ext.notify(ext.title, e.toString(), "gif/fire.gif");
+          supergfxctlGexExtensionInstance.notify(supergfxctlGexExtensionInstance.title, e.toString(), "gif/fire.gif");
         }
       }
 
@@ -473,8 +471,8 @@ export const gpuModeIndicator = GObject.registerClass(
           try {
             let mode = parseInt(this._proxy.ModeSync());
             if (this.gfxLabels[mode] == "integrated")
-              ext.notify(
-                ext.title,
+              supergfxctlGexExtensionInstance.notify(
+                supergfxctlGexExtensionInstance.title,
                 `Your dedicated GPU turned on while you are on the integrated mode. This should not happen. It could be that another application rescanned your PCI bus. Rebooting is advised.`,
                 "gif/fire.gif",
                 "reboot"
