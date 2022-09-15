@@ -97,12 +97,6 @@ export const gpuModeIndicator43 = GObject.registerClass(
   class gpuModeIndicator43 extends SystemIndicator {
     _init() {
       super._init();
-
-      this._indicator = this._addIndicator();
-  
-      this._indicator.visible = true;
-
-      this.quickSettingsItems.push(quickToggles);
     }
   }
 );
@@ -119,13 +113,11 @@ export const gpuModeIndicator = GObject.registerClass(
 
     _init() {
       super._init();
-    }
 
-    async initManual() {
       this._gpuModeItems = new Map();
       this._updateMenu = true;
 
-      await this._createProxy();
+      this._createProxy();
     }
 
     _createProxy() {
@@ -148,6 +140,8 @@ export const gpuModeIndicator = GObject.registerClass(
               if (!this.connected){
                 throw "could not get supported GPU modes";
               }
+
+              supergfxctlGexExtensionInstance.populate();
 
               this.getSupported();
               this.getVendor();
@@ -496,5 +490,3 @@ export const gpuModeIndicator = GObject.registerClass(
     }
   }
 );
-
-export const quickToggles = new gpuModeIndicator();

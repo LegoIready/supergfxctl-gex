@@ -15,6 +15,8 @@ import { IEnableableModule } from "./interfaces/iEnableableModule";
 
 export class Extension implements IEnableableModule {
   public gpuModeIndicatorInstance = null;
+  public quickToggles = null;
+
   systemMenu = null;
 
   constructor() {
@@ -33,27 +35,29 @@ export class Extension implements IEnableableModule {
       return false;
     }
 
-    if (this.systemMenu._powerProfiles) {
-      // removing the power item and adding it afterwards
-      // any ability to change the positions of childs?
-      await Panel.quickToggles.initManual();
-      if (Panel.quickToggles.connected){
-        this.gpuModeIndicatorInstance = new Panel.gpuModeIndicator43();
-        this.systemMenu._indicators.remove_child(this.systemMenu._system);
-        this.systemMenu._indicators.add_child(this.gpuModeIndicatorInstance);
-  
-        this.systemMenu._addItems(
-          this.gpuModeIndicatorInstance.quickSettingsItems
-        );
-  
-        this.systemMenu._indicators.add_child(this.systemMenu._system);
-      }
-    }
+    this.gpuModeIndicatorInstance = new Panel.gpuModeIndicator43();
+    this.quickToggles = new Panel.gpuModeIndicator();
+  }
+
+  public populate(){
+    this.gpuModeIndicatorInstance._indicator = this.gpuModeIndicatorInstance._addIndicator();
+    this.gpuModeIndicatorInstance._indicator.visible = true;
+    this.gpuModeIndicatorInstance.quickSettingsItems.push(this.quickToggles);
+
+    this.systemMenu._indicators.remove_child(this.systemMenu._system);
+    this.systemMenu._indicators.add_child(this.gpuModeIndicatorInstance);
+
+    this.systemMenu._addItems(
+      this.gpuModeIndicatorInstance.quickSettingsItems
+    );
+
+    this.systemMenu._indicators.add_child(this.systemMenu._system);
   }
 
   disable() {
-    Panel.quickToggles.stop();
-    Panel.quickToggles.destroy();
+    this.quickToggles.stop();
+    this.quickToggles.destroy();
+    this.quickToggles = null;
     this.gpuModeIndicatorInstance.destroy();
     this.gpuModeIndicatorInstance = null;
   }
@@ -61,6 +65,6 @@ export class Extension implements IEnableableModule {
 
 // @ts-ignore
 function init() {
-  ext = new Extension();
-  return ext;
+  supergfxctlGexExtensionInstance = new Extension();
+  return supergfxctlGexExtensionInstance;
 }
