@@ -4,6 +4,8 @@ const Main = imports.ui.main;
 // @ts-ignore
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 
+const { Gio } = imports.gi;
+
 import * as Log from './modules/log';
 import * as Panel from './modules/panel43';
 // @ts-ignore
@@ -20,6 +22,10 @@ export class Extension implements IEnableableModule {
   }
 
   enable() {
+    Gio.Resource.load(
+        `${Me.path}/resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource`
+    )._register();
+
     this.systemMenu = Main.panel.statusArea.quickSettings;
 
     if (typeof this.systemMenu == "undefined") {
