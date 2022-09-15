@@ -147,6 +147,7 @@ export const gpuModeIndicator = GObject.registerClass(
               this.getVendor();
               this.getGfxMode();
               this.getGpuPower();
+              this.connectSignal();
 
               this._gpuModeSection = new popupMenu.PopupMenuSection();
               this.menu.addMenuItem(this._gpuModeSection);
