@@ -1,5 +1,5 @@
 declare const global: any, imports: any;
-declare var ext: any;
+declare var supergfxctlGexExtensionInstance: any;
 //@ts-ignore
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 
@@ -130,8 +130,9 @@ export const gpuModeIndicator = GObject.registerClass(
 
               if (!this.connected){
                 throw "could not get supported GPU modes";
-                return false;
               }
+
+              supergfxctlGexExtensionInstance.populate();
 
               this.getVendor();
               this.getGfxMode();
