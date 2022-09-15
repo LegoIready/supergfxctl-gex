@@ -247,10 +247,12 @@ export const gpuModeIndicator = GObject.registerClass(
         this._powerState
       ]})`;
 
-      this._item.icon.gicon = Gio.icon_new_for_string(
-        `${Me.path}/icons/scalable/gpu-${gfxLabels[
-          this._lastState
-        ]}${powerLabel[this._powerState] == "active" ? "-active" : ""}.svg`
+      this._item.icon.gicon = Resources.getIcon(
+        `gpu-${gfxLabels[this._lastState]}${powerLabel[
+          this._powerState
+        ] == "active"
+          ? "-active"
+          : ""}`
       );
     }
 
