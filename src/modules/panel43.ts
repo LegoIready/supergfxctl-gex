@@ -98,11 +98,13 @@ export const gpuModeIndicator43 = GObject.registerClass(
     _init() {
       super._init();
 
-      this._indicator = this._addIndicator();
-
-      this._indicator.visible = true;
-
-      this.quickSettingsItems.push(quickToggles);
+      if (quickToggles.initManual()) {
+        this._indicator = this._addIndicator();
+  
+        this._indicator.visible = true;
+  
+        this.quickSettingsItems.push(quickToggles);
+      }
     }
   }
 );
@@ -119,7 +121,9 @@ export const gpuModeIndicator = GObject.registerClass(
 
     _init() {
       super._init();
+    }
 
+    initManual() {
       this._gpuModeItems = new Map();
       this._updateMenu = true;
 
@@ -178,6 +182,8 @@ export const gpuModeIndicator = GObject.registerClass(
               );
 
               this._sync();
+
+              return true;
             } catch (e) {
               this.notifyError();
 
@@ -185,10 +191,14 @@ export const gpuModeIndicator = GObject.registerClass(
                 "Graphics Mode DBus initialization using supergfxctl failed after making the connection!",
                 e
               );
+
+              return false;
             }
           }
         }
       );
+
+      return false;
     }
 
     notifyError(){
