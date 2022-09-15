@@ -213,11 +213,16 @@ export const gpuModeIndicator = GObject.registerClass(
           new popupMenu.PopupSeparatorMenuItem()
         );
 
+        let powerItem = new popupMenu.PopupImageMenuItem(
+          `dedicated GPU is ${powerLabel[this._powerState]}`,
+          Resources.getIcon(`dgpu-${powerLabel[this._powerState]}`)
+        )
+        
+        powerItem.sensitive = false;
+        powerItem.active = false;
+
         this._gpuModeSection.addMenuItem(
-          new popupMenu.PopupImageMenuItem(
-            `dedicated GPU is ${powerLabel[this._powerState]}`,
-            Resources.getIcon(`dgpu-${powerLabel[this._powerState]}`)
-          )
+          powerItem
         );
 
         this._indicator.gicon = Resources.getIcon(
