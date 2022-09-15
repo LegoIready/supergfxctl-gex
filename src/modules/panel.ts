@@ -3,8 +3,8 @@ declare var ext: any;
 //@ts-ignore
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 
-const { Gio, GLib, GObject, St } = imports.gi;
-const { panelMenu, popupMenu } = imports.ui;
+const { Gio, GLib, GObject } = imports.gi;
+const { panelMenu, popupMenu, main, messageTray} = imports.ui;
 
 //@ts-ignore
 const Log = Me.imports.modules.log;
@@ -48,9 +48,52 @@ const acls: boolean[][] = [
   [true, true, true, true, true, true] // egpu
 ];
 
+function spawnCommandLine(command: string) {
+  try {
+      GLib.spawn_command_line_async(command);
+  } catch (e) {
+      Log.error(`Spawning command failed: ${command}`, e);
+  }
+}
+
+function notify(
+  details: string,
+  icon: string,
+  action: string = ""
+) {
+  let gIcon = Resources.getIcon(icon);
+  let params = { gicon: gIcon };
+  let source = new messageTray.Source("Super Graphics Control", icon, params);
+  let notification = new messageTray.Notification(
+      source,
+      "Super Graphics Control",
+      details,
+      params
+  );
+
+  main.messageTray.add(source);
+  notification.setTransient(true);
+
+  if (action == "reboot") {
+  notification.setUrgency(3);
+  notification.addAction("Reboot Now!", () => {
+      spawnCommandLine("systemctl reboot");
+  });
+  } else if (action == "logout") {
+  notification.setUrgency(3);
+  notification.addAction("Log Out Now!", () => {
+      spawnCommandLine("gnome-session-quit");
+  });
+  } else {
+  notification.setUrgency(2);
+  }
+
+  source.showNotification(notification);
+}
+
 export const gpuModeIndicator = GObject.registerClass(
   class gpuModeIndicator extends panelMenu.SystemIndicator {
-    connected:boolean = false;
+    connected: boolean = false;
     pollerDelayTicks: number = 0;
     timeoutPollerGpuPower: number | null = null;
     _supported = [];
@@ -74,7 +117,7 @@ export const gpuModeIndicator = GObject.registerClass(
         "org.supergfxctl.Daemon",
         "/org/supergfxctl/Gfx",
         // @ts-ignore
-        (proxy, e) => {
+        async (proxy, e) => {
           if (e) {
             Log.error(
               "Graphics Mode DBus initialization using supergfxctl failed!",
@@ -83,27 +126,38 @@ export const gpuModeIndicator = GObject.registerClass(
           } else {
             try {
               this.connected = true;
-              this.connectSignal();
+
               this.getSupported();
               this.getVendor();
               this.getGfxMode();
               this.getGpuPower();
+              this.connectSignal();
 
-              this._indicator = new St.Icon({
-                gicon: Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`),
-                style_class: 'supergfxctl-gex panel-icon'
-              });
-              this.add_actor(this._indicator);
-              
+              this._indicator = this._addIndicator();
+              this._indicator.gicon = Resources.getIcon(
+                `gpu-${gfxLabels[this._lastState]}${powerLabel[
+                  this._powerState
+                ] == "active"
+                  ? "-active"
+                  : ""}`
+              );
+
               this._indicator.visible = true;
-              this._syncIndicatorsVisible();
 
               this._item = new popupMenu.PopupSubMenuMenuItem(
-                `${gfxLabelsMenu[this._lastState]} (${powerLabel[this._powerState]})`,
+                `${gfxLabelsMenu[this._lastState]} (${powerLabel[
+                  this._powerState
+                ]})`,
                 true
               );
-              
-              this._item.icon.gicon = Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`);
+
+              this._item.icon.gicon = Resources.getIcon(
+                `gpu-${gfxLabels[this._lastState]}${powerLabel[
+                  this._powerState
+                ] == "active"
+                  ? "-active"
+                  : ""}`
+              );
 
               this._gpuModeSection = new popupMenu.PopupMenuSection();
               this._item.menu.addMenuItem(this._gpuModeSection);
@@ -138,19 +192,18 @@ export const gpuModeIndicator = GObject.registerClass(
             const element = this._supported[key];
 
             // don't show dedicated with AMD
-            if (
-              gfxLabels[element] == 'dedicated' &&
-              this._vendor == 'AMD'
-            )
+            if (gfxLabels[element] == "dedicated" && this._vendor == "AMD")
               continue;
 
             const item = new popupMenu.PopupImageMenuItem(
               gfxLabelsMenu[element],
-              Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[element]}.svg`),
+              Resources.getIcon(`gpu-${gfxLabels[element]}`)
             );
+
             item.connect("activate", () => {
               this.setGfxMode(element);
             });
+
             this._gpuModeItems.set(element, item);
             this._gpuModeSection.addMenuItem(item);
           }
@@ -163,17 +216,16 @@ export const gpuModeIndicator = GObject.registerClass(
         this._gpuModeSection.addMenuItem(
           new popupMenu.PopupImageMenuItem(
             `dedicated GPU is ${powerLabel[this._powerState]}`,
-            Gio.icon_new_for_string(`${Me.path}/icons/scalable/dgpu-${powerLabel[this._powerState]}.svg`),
+            Resources.getIcon(`dgpu-${powerLabel[this._powerState]}`)
           )
         );
 
-        // just replacing the icon seemed not enough
-        this.remove_actor(this._indicator);
-        this._indicator = new St.Icon({
-          gicon: Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`),
-          style_class: 'supergfxctl-gex panel-icon'
-        });
-        this.add_actor(this._indicator);
+        this._indicator.gicon = Resources.getIcon(
+          `gpu-${gfxLabels[this._lastState]}${powerLabel[this._powerState] ==
+          "active"
+            ? "-active"
+            : ""}`
+        );
 
         this._updateMenu = false;
       }
@@ -186,55 +238,76 @@ export const gpuModeIndicator = GObject.registerClass(
         );
       }
 
-      this._item.label.text = `${gfxLabelsMenu[this._lastState]} (${powerLabel[this._powerState]})`;
+      this._item.label.text = `${gfxLabelsMenu[this._lastState]} (${powerLabel[
+        this._powerState
+      ]})`;
 
-      this._item.icon.gicon = Gio.icon_new_for_string(`${Me.path}/icons/scalable/gpu-${gfxLabels[this._lastState]}${(powerLabel[this._powerState] == 'active' ? '-active' : '')}.svg`);
+      this._item.icon.gicon = Gio.icon_new_for_string(
+        `${Me.path}/icons/scalable/gpu-${gfxLabels[
+          this._lastState
+        ]}${powerLabel[this._powerState] == "active" ? "-active" : ""}.svg`
+      );
     }
 
     connectSignal() {
-      this._proxy.connectSignal(
-        "NotifyAction",
-        // @ts-ignore
-        (proxy: any = null, name: string, value: number) => {
-          let newMode = parseInt(this._proxy.ModeSync());
+      try {
+        this._proxy.connectSignal(
+          "NotifyAction",
+          // @ts-ignore
+          (proxy: any = null, name: string, value: number) => {
+            let newMode = parseInt(this._proxy.ModeSync());
 
-          let msg = `Graphics Mode has changed.`;
+            let details = `Graphics Mode has changed.`;
 
-          if (userAction[value] === 'integrated'){
-              msg = `You must switch to Integrated mode before switching to Compute or VFIO.`;
+            let icon = 'gpu-integrated-active';
+
+            if (userAction[value] === "integrated") {
+              details = `You must switch to Integrated mode before switching to Compute or VFIO.`;
               newMode = this.lastState;
-          } else if (userAction[value] !== 'none'){
-              msg = `Graphics Mode changed. Please save your work and ${userAction[value]} to apply the changes.`;
+            } else if (userAction[value] !== "none") {
+              details = `Graphics Mode changed. Please save your work and ${userAction[
+                value
+              ]} to apply the changes.`;
+              icon = 'reboot';
               if (newMode !== this.lastState) this.lastState = newMode;
-          } else {
-              if (newMode !== this.lastState){
-                  msg = `Graphics Mode changed to ${this.gfxLabels[newMode]}`;
-                  this.lastState = newMode;
+            } else {
+              if (newMode !== this.lastState) {
+                details = `Graphics Mode changed to ${this.gfxLabels[newMode]}`;
+                this.lastState = newMode;
               }
-          } 
+            }
 
-          this._sync();
+            this._sync();
 
-          ext.notify(
-              ext.title,
-              msg,
-              `scalable/notification-${userAction[value]}.svg`,
+            notify(
+              details,
+              icon,
               userAction[value]
-          );
-        }
-      );
+            );
+          }
+        );
+      } catch (error) {
+        Log.error(
+          `Error connecting Signal, no live updates of GPU modes!`,
+          error
+        );
+      }
 
       try {
-        this.timeoutPollerGpuPower = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, this.pollerGpuPower.bind(this));
-      } catch (e) {
-          Log.error(`Graphics Mode DBus power mode Poller initialization failed!`, e);
+        this.timeoutPollerGpuPower = GLib.timeout_add_seconds(
+          GLib.PRIORITY_DEFAULT,
+          1,
+          this.pollerGpuPower.bind(this)
+        );
+      } catch (error) {
+        Log.error(
+          `Graphics Mode DBus power mode Poller initialization failed!`,
+          error
+        );
       }
     }
 
     getSupported(): boolean {
-      if (!this.connected)
-        this._createProxy();
-
       if (this.connected) {
         try {
           let supported = this._proxy.SupportedSync();
@@ -258,9 +331,6 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     getVendor(): string {
-      if (!this.connected)
-        this._createProxy();
-
       if (this.connected) {
         try {
           this._vendor = this._proxy.VendorSync();
@@ -273,9 +343,6 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     getGfxMode(): number {
-      if (!this.connected)
-        this._createProxy();
-
       if (this.connected) {
         try {
           this._lastState = parseInt(this._proxy.ModeSync());
@@ -290,8 +357,7 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     setGfxMode(mode: number) {
-      if (!this.connected)
-        this._createProxy();
+      if (!this.connected) this._createProxy();
 
       if (this.connected) {
         try {
@@ -299,11 +365,7 @@ export const gpuModeIndicator = GObject.registerClass(
           return true;
         } catch (e) {
           Log.error("Graphics Mode DBus switching failed!", e);
-          ext.notify(
-              ext.title,
-              e.toString(),
-              'gif/fire.gif'
-          );
+          notify(e.toString(), "gpu-integrated-active");
         }
       }
 
@@ -311,9 +373,6 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     getGpuPower() {
-      if (!this.connected)
-        this._createProxy();
-
       if (this.connected) {
         try {
           this._powerState = parseInt(
@@ -330,9 +389,6 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     pollerGpuPower() {
-      if (!this.connected)
-        this._createProxy();
-
       if (this.connected && this.pollerDelayTicks <= 0) {
         try {
           this.getGpuPower();
@@ -360,10 +416,9 @@ export const gpuModeIndicator = GObject.registerClass(
           try {
             let mode = parseInt(this._proxy.ModeSync());
             if (this.gfxLabels[mode] == "integrated")
-              ext.notify(
-                ext.title,
+              notify(
                 `Your dedicated GPU turned on while you are on the integrated mode. This should not happen. It could be that another application rescanned your PCI bus. Rebooting is advised.`,
-                "gif/fire.gif",
+                "gpu-integrated-active",
                 "reboot"
               );
             else if (this.lastState !== mode) this.lastState = mode;
@@ -377,13 +432,19 @@ export const gpuModeIndicator = GObject.registerClass(
       }
     }
 
+    getAcl(ven: number, idx: number) {
+        try {
+            return acls[ven][idx]; // current acl (mode:index)
+        } catch {
+            return false;
+        }
+    }
+
     stop() {
-      if (this.connected) {
-          this.connected = false;
-          GLib.Source.remove(this.timeoutPollerGpuPower);
-          this.timeoutPollerGpuPower = null;
-          this._proxy = null;
-      }
+      this.connected = false;
+      GLib.Source.remove(this.timeoutPollerGpuPower);
+      this.timeoutPollerGpuPower = null;
+      this._proxy = null;
     }
   }
 );

@@ -8,6 +8,7 @@ Extension for visualizing [supergfxctl](https://gitlab.com/asus-linux/supergfxct
 
 * gnome >= 40-42 (43 has a seperate branch)
 * [supergfxctl](https://gitlab.com/asus-linux/supergfxctl) >= 4.0
+* glib2-devel (to build only)
 ---
 
 ## Build Instructions

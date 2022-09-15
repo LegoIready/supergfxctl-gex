@@ -2,6 +2,12 @@
 rm -rf _build
 mkdir -p _build/modules
 cp -r target/modules/*js _build/modules
-cp -r metadata.json icons resources target/*.js *.css _build
+mkdir -p _build/resources/dbus
+cp -r resources/dbus/* _build/resources/dbus/
+cp -r metadata.json target/*.js *.css _build
+glib-compile-resources --external-data \
+                       --generate=.gresource \
+                       --sourcedir=./ \
+                       --target=_build/resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource.xml
 
 exit 0;
