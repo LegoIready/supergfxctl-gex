@@ -59,7 +59,8 @@ function spawnCommandLine(command: string) {
 function notify(
   details: string,
   icon: string,
-  action: string = ""
+  action: string = "",
+  urgency: number = 2
 ) {
   let gIcon = Resources.getIcon(icon);
   let params = { gicon: gIcon };
@@ -75,17 +76,17 @@ function notify(
   notification.setTransient(true);
 
   if (action == "reboot") {
-  notification.setUrgency(3);
-  notification.addAction("Reboot Now!", () => {
-      spawnCommandLine("systemctl reboot");
-  });
+    notification.setUrgency(3);
+    notification.addAction("Reboot Now!", () => {
+        spawnCommandLine("systemctl reboot");
+    });
   } else if (action == "logout") {
-  notification.setUrgency(3);
-  notification.addAction("Log Out Now!", () => {
-      spawnCommandLine("gnome-session-quit");
-  });
+    notification.setUrgency(3);
+    notification.addAction("Log Out Now!", () => {
+        spawnCommandLine("gnome-session-quit");
+    });
   } else {
-  notification.setUrgency(2);
+    notification.setUrgency(urgency);
   }
 
   source.showNotification(notification);
@@ -98,7 +99,7 @@ export const gpuModeIndicator = GObject.registerClass(
     timeoutPollerGpuPower: number | null = null;
     _supported = [];
     _vendor: string = "";
-    _lastState: number = 6;
+    _lastState: number = 2;
     _powerState: number = 3;
 
     _init() {
@@ -125,9 +126,13 @@ export const gpuModeIndicator = GObject.registerClass(
             );
           } else {
             try {
-              this.connected = true;
+              this.connected = await this.getSupported();
 
-              this.getSupported();
+              if (!this.connected){
+                throw "could not get supported GPU modes";
+                return false;
+              }
+
               this.getVendor();
               this.getGfxMode();
               this.getGpuPower();
@@ -168,6 +173,8 @@ export const gpuModeIndicator = GObject.registerClass(
 
               this._sync();
             } catch (e) {
+              this.notifyError();
+
               Log.error(
                 "Graphics Mode DBus initialization using supergfxctl failed after making the connection!",
                 e
@@ -175,6 +182,19 @@ export const gpuModeIndicator = GObject.registerClass(
             }
           }
         }
+      );
+    }
+
+    notifyError(){
+      let details = `Could not establish connection to supergfxctl. Is it installed correctly and can be executed as your user without root? Be sure to be in the wheel or user group, too. For further information have a visit at asus-linux.org or our helpful community at discord.`;
+  
+      let icon = 'gpu-integrated-active';
+
+      notify(
+        details,
+        icon,
+        '',
+        3
       );
     }
 
@@ -315,23 +335,21 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     getSupported(): boolean {
-      if (this.connected) {
-        try {
-          let supported = this._proxy.SupportedSync();
-          for (const [_key, _value] of Object.entries(supported)) {
-            if (typeof _value == "object") {
+      try {
+        let supported = this._proxy.SupportedSync();
+        for (const [_key, _value] of Object.entries(supported)) {
+          if (typeof _value == "object") {
+            //@ts-ignore
+            for (const [_keyInner, _valueInner] of Object.entries(_value)) {
               //@ts-ignore
-              for (const [_keyInner, _valueInner] of Object.entries(_value)) {
-                //@ts-ignore
-                this._supported[parseInt(_keyInner)] = parseInt(_valueInner);
-              }
+              this._supported[parseInt(_keyInner)] = parseInt(_valueInner);
             }
           }
-
-          return true;
-        } catch (e) {
-          Log.error("Graphics Mode DBus: get current mode failed!", e);
         }
+
+        return true;
+      } catch (e) {
+        Log.error("Graphics Mode DBus: get current mode failed!", e);
       }
 
       return false;
@@ -364,8 +382,6 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     setGfxMode(mode: number) {
-      if (!this.connected) this._createProxy();
-
       if (this.connected) {
         try {
           this._proxy.SetModeSync(mode);
@@ -388,6 +404,9 @@ export const gpuModeIndicator = GObject.registerClass(
           return true;
         } catch (e) {
           Log.error("Graphics Mode DBus getting power mode failed!", e);
+
+          GLib.Source.remove(this.timeoutPollerGpuPower);
+          this.timeoutPollerGpuPower = null;
         }
       }
 
