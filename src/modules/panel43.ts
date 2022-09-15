@@ -290,8 +290,8 @@ export const gpuModeIndicator = GObject.registerClass(
 
       supergfxctlGexExtensionInstance.gpuModeIndicatorInstance._indicator.gicon = Resources.getIcon(
         `gpu-${gfxLabels[
-          quickToggles._lastState
-        ]}${powerLabel[quickToggles._powerState] == "active"
+          supergfxctlGexExtensionInstance.quickToggles._lastState
+        ]}${powerLabel[supergfxctlGexExtensionInstance.quickToggles._powerState] == "active"
           ? "-active"
           : ""}`
       );
