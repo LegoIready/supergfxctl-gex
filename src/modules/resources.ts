@@ -29,12 +29,6 @@ export function getIcon(name) {
 
   // Setup the desktop icons
   const settings = imports.gi.St.Settings.get();
-  
-  let _desktop = new imports.gi.Gtk.IconTheme();
-  _desktop.set_custom_theme(settings.gtk_icon_theme);
-  settings.connect("notify::gtk-icon-theme", (settings_) => {
-    _desktop.set_custom_theme(settings_.gtk_icon_theme);
-  });
 
   // Preload our fallbacks
   const iconPath = "resource://org/gnome/Shell/Extensions/supergfxctl-gex/icons/scalable";
@@ -57,6 +51,7 @@ export function getIcon(name) {
     "reboot"
   ];
 
+  // Check our GResource first
   let _resource = {};
 
   for (const iconName of iconNames) {
@@ -65,12 +60,18 @@ export function getIcon(name) {
     });
   }
 
+  if (_resource[name] !== undefined) return _resource[name];
+
+  // system fallback
+  let _desktop = new imports.gi.Gtk.IconTheme();
+  _desktop.set_custom_theme(settings.gtk_icon_theme);
+  settings.connect("notify::gtk-icon-theme", (settings_) => {
+    _desktop.set_custom_theme(settings_.gtk_icon_theme);
+  });
+
   // Check the desktop icon theme
   if (_desktop.has_icon(name))
     return new Gio.ThemedIcon({ name: name });
-
-  // Check our GResource
-  if (_resource[name] !== undefined) return _resource[name];
 
   // Fallback to hoping it's in the theme somewhere
   return new Gio.ThemedIcon({ name: name });
