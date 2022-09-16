@@ -291,20 +291,23 @@ export const gpuModeIndicator = GObject.registerClass(
 
             if (userAction[value] === "integrated") {
               details = `You must switch to Integrated mode before switching to Compute or VFIO.`;
-              newMode = this.lastState;
             } else if (userAction[value] !== "none") {
               details = `Graphics Mode changed. Please save your work and ${userAction[
                 value
               ]} to apply the changes.`;
               icon = 'reboot';
-              if (newMode !== this.lastState) this.lastState = newMode;
+              if (newMode !== this._lastState) {
+                this._lastState = newMode;
+                this._updateMenu = true;
+              }
             } else {
-              if (newMode !== this.lastState) {
-                details = `Graphics Mode changed to ${this.gfxLabels[newMode]}`;
-                this.lastState = newMode;
+              if (newMode !== this._lastState) {
+                details = `Graphics Mode changed to ${gfxLabels[newMode]}`;
+                this._lastState = newMode;
+                this._updateMenu = true;
               }
             }
-
+            
             this._sync();
 
             notify(
@@ -434,21 +437,21 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     updatePanelPower(gpuPowerLocal: number = this._powerState) {
-      if (gpuPowerLocal !== this.lastStatePower) {
-        this.lastStatePower = gpuPowerLocal;
+      if (gpuPowerLocal !== this._lastStatePower) {
+        this._lastStatePower = gpuPowerLocal;
 
         // if integrated and active show notification
-        if (gpuPowerLocal == 0 && this.lastState == 1) {
+        if (gpuPowerLocal == 0 && this._lastState == 1) {
           // let's check the mode
           try {
             let mode = parseInt(this._proxy.ModeSync());
-            if (this.gfxLabels[mode] == "integrated")
+            if (gfxLabels[mode] == "integrated")
               notify(
                 `Your dedicated GPU turned on while you are on the integrated mode. This should not happen. It could be that another application rescanned your PCI bus. Rebooting is advised.`,
                 "gpu-integrated-active",
                 "reboot"
               );
-            else if (this.lastState !== mode) this.lastState = mode;
+            else if (this._lastState !== mode) this._lastState = mode;
           } catch (e) {
             Log.error("Graphics Mode DBus getting mode failed!", e);
           }
