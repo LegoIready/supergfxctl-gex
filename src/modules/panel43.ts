@@ -220,8 +220,6 @@ export const gpuModeIndicator = GObject.registerClass(
         this._gpuModeSection.removeAll();
         this._gpuModeItems.clear();
 
-        Log.raw(this._lastState);
-
         if (gfxLabels[this._lastState] !== 'asusmuxdiscreet'){
           for (const key in this._supported) {
             if (Object.prototype.hasOwnProperty.call(this._supported, key)) {
