@@ -7,7 +7,7 @@ Extension for visualizing [supergfxctl](https://gitlab.com/asus-linux/supergfxct
 ## Requirements
 
 * gnome >= 43
-* [supergfxctl](https://gitlab.com/asus-linux/supergfxctl) >= 4.0
+* [supergfxctl](https://gitlab.com/asus-linux/supergfxctl) >= 5.0
 ---
 
 ## Build Instructions
