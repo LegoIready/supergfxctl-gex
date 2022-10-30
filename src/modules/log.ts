@@ -1,7 +1,7 @@
 declare const log: any;
 declare var supergfxctlGexExtensionInstance: any;
 
-export function raw(text: string, prefix: string) {
+export function raw(text: string = '', prefix: string = '') {
     log(`supergfxctl-gex: ${prefix} ${text}`);
 }
 

@@ -5,7 +5,6 @@ target
 schemas/gschemas.compiled
 .confirm_shortcut_change
 node_modules
-icons_editable
 package-lock.json
 *.back
 *.gvdesign

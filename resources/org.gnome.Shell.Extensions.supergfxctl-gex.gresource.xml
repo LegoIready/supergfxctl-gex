@@ -7,8 +7,8 @@
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/dgpu-suspended.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-compute.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-compute-active.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-dedicated.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-dedicated-active.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-asusmuxdiscreet.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-asusmuxdiscreet-active.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-egpu.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-egpu-active.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-hybrid.svg</file>

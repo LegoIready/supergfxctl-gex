@@ -14,40 +14,51 @@ const Resources = Me.imports.modules.resources;
 
 export const Title = "supergfxctl";
 
-// @ts-ignore
 const gfxLabels: string[] = [
   "hybrid",
-  "dedicated",
   "integrated",
   "compute",
   "vfio",
   "egpu",
-  "unknown"
+  "asusmuxdiscreet",
+  "none"
 ];
+
 const gfxLabelsMenu: string[] = [
   "Hybrid",
-  "Dedicated",
   "Integrated",
   "Compute",
   "VFIO",
-  "e-GPU",
-  "unknown"
+  "eGPU",
+  "MUX / dGPU",
+  "None"
 ];
-// @ts-ignore
-const powerLabel: string[] = ["active", "suspended", "off", "unknown"];
-// @ts-ignore
-const userAction: string[] = ["logout", "reboot", "integrated", "none"];
-// @ts-ignore
-const acls: boolean[][] = [
-  // access branches:
-  // [hybrid, dedicated, integrated, compute, vfio, egpu]
-  [true, true, true, false, false, true], // hybrid
-  [true, true, true, false, false, true], // dedicated
-  [true, true, true, true, true, true], // integrated
-  [true, false, true, true, true, false], // compute
-  [true, false, true, true, true, false], // vfio
-  [true, true, true, true, true, true] // egpu
+
+const powerLabel: string[] = [
+  "active",
+  "suspended",
+  "off",
+  "dgpu_disabled",
+  "asus_mux_discreet",
+  "unknown",
 ];
+
+const powerLabelFilename: string[] = [
+  "active",
+  "suspended",
+  "off",
+  "off",
+  "active",
+  "active",
+];
+
+const userAction: string[] = [
+  "logout",
+  "integrated",
+  "asusgpumuxdisable",
+  "none",
+];
+
 
 function spawnCommandLine(command: string) {
   try {
@@ -76,12 +87,7 @@ function notify(
   main.messageTray.add(source);
   notification.setTransient(true);
 
-  if (action == "reboot") {
-    notification.setUrgency(3);
-    notification.addAction("Reboot Now!", () => {
-        spawnCommandLine("systemctl reboot");
-    });
-  } else if (action == "logout") {
+  if (action == "logout") {
     notification.setUrgency(3);
     notification.addAction("Log Out Now!", () => {
         spawnCommandLine("gnome-session-quit");
@@ -121,7 +127,7 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     _createProxy() {
-      let xml = Resources.File.DBus("org-supergfxctl-gfx-4");
+      let xml = Resources.File.DBus("org-supergfxctl-gfx-5");
       this._proxy = new Gio.DBusProxy.makeProxyWrapper(xml)(
         Gio.DBus.system,
         "org.supergfxctl.Daemon",
@@ -151,25 +157,27 @@ export const gpuModeIndicator = GObject.registerClass(
 
               this._gpuModeSection = new popupMenu.PopupMenuSection();
               this.menu.addMenuItem(this._gpuModeSection);
-              this.label = `${gfxLabelsMenu[this._lastState]} (${powerLabel[
+              this.label = `${gfxLabelsMenu[this._lastState]} (${powerLabelFilename[
                 this._powerState
               ]})`;
+
               this.gicon = Resources.getIcon(
-                `gpu-${gfxLabels[this._lastState]}${powerLabel[
+                `gpu-${gfxLabels[this._lastState]}${powerLabelFilename[
                   this._powerState
                 ] == "active"
                   ? "-active"
                   : ""}`
               );
+
               this.menu.setHeader(
                 Resources.getIcon(
-                  `gpu-${gfxLabels[this._lastState]}${powerLabel[
+                  `gpu-${gfxLabels[this._lastState]}${powerLabelFilename[
                     this._powerState
                   ] == "active"
                     ? "-active"
                     : ""}`
                 ),
-                `${gfxLabelsMenu[this._lastState]} (${powerLabel[
+                `${gfxLabelsMenu[this._lastState]} (${powerLabelFilename[
                   this._powerState
                 ]})`
               );
@@ -212,34 +220,33 @@ export const gpuModeIndicator = GObject.registerClass(
         this._gpuModeSection.removeAll();
         this._gpuModeItems.clear();
 
-        for (const key in this._supported) {
-          if (Object.prototype.hasOwnProperty.call(this._supported, key)) {
-            const element = this._supported[key];
+        Log.raw(this._lastState);
 
-            // don't show dedicated with AMD
-            if (gfxLabels[element] == "dedicated" && this._vendor == "AMD")
-              continue;
+        if (gfxLabels[this._lastState] !== 'asusmuxdiscreet'){
+          for (const key in this._supported) {
+            if (Object.prototype.hasOwnProperty.call(this._supported, key)) {
+              const element = this._supported[key];
 
-            const item = new popupMenu.PopupImageMenuItem(
-              gfxLabelsMenu[element],
-              Resources.getIcon(`gpu-${gfxLabels[element]}`)
-            );
-            item.connect("activate", () => {
-              this.setGfxMode(element);
-            });
-            this._gpuModeItems.set(element, item);
-            this._gpuModeSection.addMenuItem(item);
+              const item = new popupMenu.PopupImageMenuItem(
+                gfxLabelsMenu[element],
+                Resources.getIcon(`gpu-${gfxLabels[element]}`)
+              );
+              item.connect("activate", () => {
+                this.setGfxMode(element);
+              });
+              this._gpuModeItems.set(element, item);
+              this._gpuModeSection.addMenuItem(item);
+            }
           }
+
+          this._gpuModeSection.addMenuItem(
+            new popupMenu.PopupSeparatorMenuItem()
+          );
         }
 
-        this._gpuModeSection.addMenuItem(
-          new popupMenu.PopupSeparatorMenuItem()
-        );
-
-
         let powerItem = new popupMenu.PopupImageMenuItem(
-          `dedicated GPU is ${powerLabel[this._powerState]}`,
-          Resources.getIcon(`dgpu-${powerLabel[this._powerState]}`)
+          `dedicated GPU is ${powerLabelFilename[this._powerState]}`,
+          Resources.getIcon(`dgpu-${powerLabelFilename[this._powerState]}`)
         )
         
         powerItem.sensitive = false;
@@ -249,11 +256,11 @@ export const gpuModeIndicator = GObject.registerClass(
           powerItem
         );
 
-        this.label = `${gfxLabelsMenu[this._lastState]} (${powerLabel[
+        this.label = `${gfxLabelsMenu[this._lastState]} (${powerLabelFilename[
           this._powerState
         ]})`;
         this.gicon = Resources.getIcon(
-          `gpu-${gfxLabels[this._lastState]}${powerLabel[this._powerState] ==
+          `gpu-${gfxLabels[this._lastState]}${powerLabelFilename[this._powerState] ==
           "active"
             ? "-active"
             : ""}`
@@ -274,13 +281,13 @@ export const gpuModeIndicator = GObject.registerClass(
 
       this.menu.setHeader(
         Resources.getIcon(
-          `gpu-${gfxLabels[this._lastState]}${powerLabel[
+          `gpu-${gfxLabels[this._lastState]}${powerLabelFilename[
             this._powerState
           ] == "active"
             ? "-active"
             : ""}`
         ),
-        `${gfxLabelsMenu[this._lastState]} (${powerLabel[this._powerState]})`
+        `${gfxLabelsMenu[this._lastState]} (${powerLabelFilename[this._powerState]})`
       );
     }
 
@@ -369,9 +376,7 @@ export const gpuModeIndicator = GObject.registerClass(
         let supported = this._proxy.SupportedSync();
         for (const [_key, _value] of Object.entries(supported)) {
           if (typeof _value == "object") {
-            //@ts-ignore
             for (const [_keyInner, _valueInner] of Object.entries(_value)) {
-              //@ts-ignore
               this._supported[parseInt(_keyInner)] = parseInt(_valueInner);
             }
           }
