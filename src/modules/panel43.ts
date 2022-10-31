@@ -34,14 +34,15 @@ const gfxLabelsMenu: string[] = [
   "None"
 ];
 
-const powerLabel: string[] = [
-  "active",
-  "suspended",
-  "off",
-  "dgpu_disabled",
-  "asus_mux_discreet",
-  "unknown",
-];
+// the states supergfxctl returns for the power state
+// const powerLabel: string[] = [
+//   "active",
+//   "suspended",
+//   "off",
+//   "dgpu_disabled",
+//   "asus_mux_discreet",
+//   "unknown",
+// ];
 
 const powerLabelFilename: string[] = [
   "active",
@@ -116,6 +117,8 @@ export const gpuModeIndicator = GObject.registerClass(
     _vendor: string = "";
     _lastState: number = 6;
     _powerState: number = 3;
+    _version: number = 0;
+    _versionTested: number = parseInt(Me.metadata.supergfxctl);
 
     _init() {
       super._init();
@@ -242,6 +245,32 @@ export const gpuModeIndicator = GObject.registerClass(
           );
         }
 
+        for (const [profile, item] of this._gpuModeItems) {
+          item.setOrnament(
+            profile === this._lastState
+              ? popupMenu.Ornament.DOT
+              : popupMenu.Ornament.NONE
+          );
+        }
+
+        if (this._version !== this._versionTested) {
+          const item = new popupMenu.PopupImageMenuItem(
+            `supergfxctl ${this._versionTested} is required (${this._version} installed)`,
+            'software-update-urgent-symbolic'
+          );
+
+          item.connect("activate", () => {
+            spawnCommandLine('xdg-open https://gitlab.com/asus-linux/supergfxctl/');
+          });
+
+          this._gpuModeItems.set(0, item);
+          this._gpuModeSection.addMenuItem(item);
+
+          this._gpuModeSection.addMenuItem(
+            new popupMenu.PopupSeparatorMenuItem()
+          );
+        }
+
         let powerItem = new popupMenu.PopupImageMenuItem(
           `dedicated GPU is ${powerLabelFilename[this._powerState]}`,
           Resources.getIcon(`dgpu-${powerLabelFilename[this._powerState]}`)
@@ -269,14 +298,6 @@ export const gpuModeIndicator = GObject.registerClass(
         this._updateMenu = false;
       }
 
-      for (const [profile, item] of this._gpuModeItems) {
-        item.setOrnament(
-          profile === this._lastState
-            ? popupMenu.Ornament.DOT
-            : popupMenu.Ornament.NONE
-        );
-      }
-
       this.menu.setHeader(
         Resources.getIcon(
           `gpu-${gfxLabels[this._lastState]}${powerLabelFilename[
@@ -297,7 +318,7 @@ export const gpuModeIndicator = GObject.registerClass(
       supergfxctlGexExtensionInstance.gpuModeIndicatorInstance._indicator.gicon = Resources.getIcon(
         `gpu-${gfxLabels[
           supergfxctlGexExtensionInstance.quickToggles._lastState
-        ]}${powerLabel[supergfxctlGexExtensionInstance.quickToggles._powerState] == "active"
+        ]}${powerLabelFilename[supergfxctlGexExtensionInstance.quickToggles._powerState] == "active"
           ? "-active"
           : ""}`
       );
@@ -398,6 +419,20 @@ export const gpuModeIndicator = GObject.registerClass(
         }
       }
       return "";
+    }
+
+    getVersion(): number {
+      if (this.connected) {
+        try {
+          const version = this._proxy.VersionSync();
+          this._version = parseInt(version.substring(0, 1));
+          return this._version;
+        } catch (e) {
+          Log.error("Graphics Mode DBus: get current version failed!", e);
+        }
+      }
+      
+      return 0;
     }
 
     getGfxMode(): number {
