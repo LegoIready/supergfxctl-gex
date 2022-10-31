@@ -241,9 +241,17 @@ export const gpuModeIndicator = GObject.registerClass(
           );
         }
 
+        for (const [profile, item] of this._gpuModeItems) {
+          item.setOrnament(
+            profile === this._lastState
+              ? popupMenu.Ornament.DOT
+              : popupMenu.Ornament.NONE
+          );
+        }
+
         if (this._version !== this._versionTested) {
           const item = new popupMenu.PopupImageMenuItem(
-            `supergfxctl ${this._versionTested} is required`,
+            `supergfxctl ${this._versionTested} is required (${this._version} installed)`,
             'software-update-urgent-symbolic'
           );
 
@@ -279,14 +287,6 @@ export const gpuModeIndicator = GObject.registerClass(
         );
 
         this._updateMenu = false;
-      }
-
-      for (const [profile, item] of this._gpuModeItems) {
-        item.setOrnament(
-          profile === this._lastState
-            ? popupMenu.Ornament.DOT
-            : popupMenu.Ornament.NONE
-        );
       }
 
       this._item.label.text = `${gfxLabelsMenu[this._lastState]} (${powerLabelFilename[
@@ -400,7 +400,7 @@ export const gpuModeIndicator = GObject.registerClass(
       if (this.connected) {
         try {
           const version = this._proxy.VersionSync();
-          this._version = parseInt(version.substring(0, 1));
+          this._version = parseInt(version.toString().substring(0, 1));
           return this._version;
         } catch (e) {
           Log.error("Graphics Mode DBus: get current version failed!", e);
