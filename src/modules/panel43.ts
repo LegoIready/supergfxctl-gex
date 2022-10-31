@@ -152,6 +152,7 @@ export const gpuModeIndicator = GObject.registerClass(
 
               supergfxctlGexExtensionInstance.populate();
 
+              this.getVersion();
               this.getSupported();
               this.getVendor();
               this.getGfxMode();
@@ -425,7 +426,8 @@ export const gpuModeIndicator = GObject.registerClass(
       if (this.connected) {
         try {
           const version = this._proxy.VersionSync();
-          this._version = parseInt(version.substring(0, 1));
+          Log.raw('bla', version);
+          this._version = parseInt(version.toString().substring(0, 1));
           return this._version;
         } catch (e) {
           Log.error("Graphics Mode DBus: get current version failed!", e);
