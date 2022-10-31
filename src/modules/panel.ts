@@ -13,39 +13,50 @@ const Resources = Me.imports.modules.resources;
 
 export const Title = "supergfxctl";
 
-// @ts-ignore
 const gfxLabels: string[] = [
   "hybrid",
-  "dedicated",
   "integrated",
   "compute",
   "vfio",
   "egpu",
-  "unknown"
+  "asusmuxdiscreet",
+  "none"
 ];
+
 const gfxLabelsMenu: string[] = [
   "Hybrid",
-  "Dedicated",
   "Integrated",
   "Compute",
   "VFIO",
-  "e-GPU",
-  "unknown"
+  "eGPU",
+  "MUX / dGPU",
+  "None"
 ];
-// @ts-ignore
-const powerLabel: string[] = ["active", "suspended", "off", "unknown"];
-// @ts-ignore
-const userAction: string[] = ["logout", "reboot", "integrated", "none"];
-// @ts-ignore
-const acls: boolean[][] = [
-  // access branches:
-  // [hybrid, dedicated, integrated, compute, vfio, egpu]
-  [true, true, true, false, false, true], // hybrid
-  [true, true, true, false, false, true], // dedicated
-  [true, true, true, true, true, true], // integrated
-  [true, false, true, true, true, false], // compute
-  [true, false, true, true, true, false], // vfio
-  [true, true, true, true, true, true] // egpu
+
+// the states supergfxctl returns for the power state
+// const powerLabel: string[] = [
+//   "active",
+//   "suspended",
+//   "off",
+//   "dgpu_disabled",
+//   "asus_mux_discreet",
+//   "unknown",
+// ];
+
+const powerLabelFilename: string[] = [
+  "active",
+  "suspended",
+  "off",
+  "off",
+  "active",
+  "active",
+];
+
+const userAction: string[] = [
+  "logout",
+  "integrated",
+  "asusgpumuxdisable",
+  "none",
 ];
 
 function spawnCommandLine(command: string) {
@@ -75,12 +86,7 @@ function notify(
   main.messageTray.add(source);
   notification.setTransient(true);
 
-  if (action == "reboot") {
-    notification.setUrgency(3);
-    notification.addAction("Reboot Now!", () => {
-        spawnCommandLine("systemctl reboot");
-    });
-  } else if (action == "logout") {
+  if (action == "logout") {
     notification.setUrgency(3);
     notification.addAction("Log Out Now!", () => {
         spawnCommandLine("gnome-session-quit");
@@ -101,6 +107,8 @@ export const gpuModeIndicator = GObject.registerClass(
     _vendor: string = "";
     _lastState: number = 2;
     _powerState: number = 3;
+    _version: number = 0;
+    _versionTested: number = parseInt(Me.metadata.supergfxctl);
 
     _init() {
       super._init();
@@ -112,7 +120,7 @@ export const gpuModeIndicator = GObject.registerClass(
     }
 
     _createProxy() {
-      let xml = Resources.File.DBus("org-supergfxctl-gfx-4");
+      let xml = Resources.File.DBus("org-supergfxctl-gfx-5");
       this._proxy = new Gio.DBusProxy.makeProxyWrapper(xml)(
         Gio.DBus.system,
         "org.supergfxctl.Daemon",
@@ -134,6 +142,7 @@ export const gpuModeIndicator = GObject.registerClass(
 
               supergfxctlGexExtensionInstance.populate();
 
+              this.getVersion();
               this.getVendor();
               this.getGfxMode();
               this.getGpuPower();
@@ -141,7 +150,7 @@ export const gpuModeIndicator = GObject.registerClass(
 
               this._indicator = this._addIndicator();
               this._indicator.gicon = Resources.getIcon(
-                `gpu-${gfxLabels[this._lastState]}${powerLabel[
+                `gpu-${gfxLabels[this._lastState]}${powerLabelFilename[
                   this._powerState
                 ] == "active"
                   ? "-active"
@@ -151,14 +160,14 @@ export const gpuModeIndicator = GObject.registerClass(
               this._indicator.visible = true;
 
               this._item = new popupMenu.PopupSubMenuMenuItem(
-                `${gfxLabelsMenu[this._lastState]} (${powerLabel[
+                `${gfxLabelsMenu[this._lastState]} (${powerLabelFilename[
                   this._powerState
                 ]})`,
                 true
               );
 
               this._item.icon.gicon = Resources.getIcon(
-                `gpu-${gfxLabels[this._lastState]}${powerLabel[
+                `gpu-${gfxLabels[this._lastState]}${powerLabelFilename[
                   this._powerState
                 ] == "active"
                   ? "-active"
@@ -208,35 +217,51 @@ export const gpuModeIndicator = GObject.registerClass(
         this._gpuModeSection.removeAll();
         this._gpuModeItems.clear();
 
-        for (const key in this._supported) {
-          if (Object.prototype.hasOwnProperty.call(this._supported, key)) {
-            const element = this._supported[key];
+        if (gfxLabels[this._lastState] !== 'asusmuxdiscreet'){
+          for (const key in this._supported) {
+            if (Object.prototype.hasOwnProperty.call(this._supported, key)) {
+              const element = this._supported[key];
 
-            // don't show dedicated with AMD
-            if (gfxLabels[element] == "dedicated" && this._vendor == "AMD")
-              continue;
+              const item = new popupMenu.PopupImageMenuItem(
+                gfxLabelsMenu[element],
+                Resources.getIcon(`gpu-${gfxLabels[element]}`)
+              );
 
-            const item = new popupMenu.PopupImageMenuItem(
-              gfxLabelsMenu[element],
-              Resources.getIcon(`gpu-${gfxLabels[element]}`)
-            );
+              item.connect("activate", () => {
+                this.setGfxMode(element);
+              });
 
-            item.connect("activate", () => {
-              this.setGfxMode(element);
-            });
-
-            this._gpuModeItems.set(element, item);
-            this._gpuModeSection.addMenuItem(item);
+              this._gpuModeItems.set(element, item);
+              this._gpuModeSection.addMenuItem(item);
+            }
           }
+
+          this._gpuModeSection.addMenuItem(
+            new popupMenu.PopupSeparatorMenuItem()
+          );
         }
 
-        this._gpuModeSection.addMenuItem(
-          new popupMenu.PopupSeparatorMenuItem()
-        );
+        if (this._version !== this._versionTested) {
+          const item = new popupMenu.PopupImageMenuItem(
+            `supergfxctl ${this._versionTested} is required`,
+            'software-update-urgent-symbolic'
+          );
+
+          item.connect("activate", () => {
+            spawnCommandLine('xdg-open https://gitlab.com/asus-linux/supergfxctl/');
+          });
+
+          this._gpuModeItems.set(0, item);
+          this._gpuModeSection.addMenuItem(item);
+
+          this._gpuModeSection.addMenuItem(
+            new popupMenu.PopupSeparatorMenuItem()
+          );
+        }
 
         let powerItem = new popupMenu.PopupImageMenuItem(
-          `dedicated GPU is ${powerLabel[this._powerState]}`,
-          Resources.getIcon(`dgpu-${powerLabel[this._powerState]}`)
+          `dedicated GPU is ${powerLabelFilename[this._powerState]}`,
+          Resources.getIcon(`dgpu-${powerLabelFilename[this._powerState]}`)
         )
         
         powerItem.sensitive = false;
@@ -247,7 +272,7 @@ export const gpuModeIndicator = GObject.registerClass(
         );
 
         this._indicator.gicon = Resources.getIcon(
-          `gpu-${gfxLabels[this._lastState]}${powerLabel[this._powerState] ==
+          `gpu-${gfxLabels[this._lastState]}${powerLabelFilename[this._powerState] ==
           "active"
             ? "-active"
             : ""}`
@@ -264,12 +289,12 @@ export const gpuModeIndicator = GObject.registerClass(
         );
       }
 
-      this._item.label.text = `${gfxLabelsMenu[this._lastState]} (${powerLabel[
+      this._item.label.text = `${gfxLabelsMenu[this._lastState]} (${powerLabelFilename[
         this._powerState
       ]})`;
 
       this._item.icon.gicon = Resources.getIcon(
-        `gpu-${gfxLabels[this._lastState]}${powerLabel[
+        `gpu-${gfxLabels[this._lastState]}${powerLabelFilename[
           this._powerState
         ] == "active"
           ? "-active"
@@ -371,6 +396,21 @@ export const gpuModeIndicator = GObject.registerClass(
       return "";
     }
 
+    getVersion(): number {
+      if (this.connected) {
+        try {
+          const version = this._proxy.VersionSync();
+          this._version = parseInt(version.substring(0, 1));
+          return this._version;
+        } catch (e) {
+          Log.error("Graphics Mode DBus: get current version failed!", e);
+        }
+      }
+      
+      return 0;
+    }
+
+
     getGfxMode(): number {
       if (this.connected) {
         try {
@@ -460,14 +500,6 @@ export const gpuModeIndicator = GObject.registerClass(
         this._updateMenu = true;
         this._sync();
       }
-    }
-
-    getAcl(ven: number, idx: number) {
-        try {
-            return acls[ven][idx]; // current acl (mode:index)
-        } catch {
-            return false;
-        }
     }
 
     stop() {

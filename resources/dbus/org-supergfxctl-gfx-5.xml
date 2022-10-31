@@ -1,0 +1,160 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node>
+  <interface name="org.supergfxctl.Daemon">
+    <!--
+     Get supergfxd version
+     -->
+    <method name="Version">
+      <arg type="s" direction="out"/>
+    </method>
+    <!--
+     Get the current graphics mode:
+     enum GfxMode {
+         Hybrid,
+         Integrated,
+         Compute,
+         Vfio,
+         Egpu,
+         None,
+     }
+     -->
+    <method name="Mode">
+      <arg type="u" direction="out"/>
+    </method>
+    <!--
+     Get list of supported modes
+     -->
+    <method name="Supported">
+      <arg type="au" direction="out"/>
+    </method>
+    <!--
+     Get the vendor name of the dGPU
+     -->
+    <method name="Vendor">
+      <arg type="s" direction="out"/>
+    </method>
+    <!--
+     Get the current power status:
+     enum GfxPower {
+         Active,
+         Suspended,
+         Off,
+         AsusDisabled,
+         Unknown,
+     }
+     -->
+    <method name="Power">
+      <arg type="u" direction="out"/>
+    </method>
+    <!--
+     Set the graphics mode:
+     enum GfxMode {
+         Hybrid,
+         Integrated,
+         Compute,
+         Vfio,
+         Egpu,
+         None,
+     }
+
+     Returns action required:
+     enum GfxRequiredUserAction {
+         Logout,
+         Integrated,
+         AsusGpuMuxDisable,
+         None,
+     }
+     -->
+    <method name="SetMode">
+      <arg name="mode" type="u" direction="in"/>
+      <arg type="u" direction="out"/>
+    </method>
+    <!--
+     Get the `String` name of the pending mode change if any
+     -->
+    <method name="PendingMode">
+      <arg type="u" direction="out"/>
+    </method>
+    <!--
+     Get the `String` name of the pending required user action if any
+     -->
+    <method name="PendingUserAction">
+      <arg type="u" direction="out"/>
+    </method>
+    <!--
+     Get the base config, args in order are:
+     pub mode: GfxMode,
+     vfio_enable: bool,
+     vfio_save: bool,
+     compute_save: bool,
+     always_reboot: bool,
+     no_logind: bool,
+     logout_timeout_s: u64,
+     -->
+    <method name="Config">
+      <arg type="(ubbbbbtu)" direction="out"/>
+    </method>
+    <!--
+     Set the base config, args in order are:
+     pub mode: GfxMode,
+     vfio_enable: bool,
+     vfio_save: bool,
+     compute_save: bool,
+     always_reboot: bool,
+     no_logind: bool,
+     logout_timeout_s: u64,
+     -->
+    <method name="SetConfig">
+      <arg name="config" type="(ubbbbbtu)" direction="in"/>
+    </method>
+    <!--
+     Recieve a notification if the graphics mode changes and to which mode
+     -->
+    <signal name="NotifyGfx">
+      <arg name="vendor" type="u"/>
+    </signal>
+    <!--
+     Recieve a notification on required action if mode changes
+     -->
+    <signal name="NotifyAction">
+      <arg name="action" type="u"/>
+    </signal>
+  </interface>
+  <interface name="org.freedesktop.DBus.Properties">
+    <method name="Get">
+      <arg name="interface_name" type="s" direction="in"/>
+      <arg name="property_name" type="s" direction="in"/>
+      <arg type="v" direction="out"/>
+    </method>
+    <method name="Set">
+      <arg name="interface_name" type="s" direction="in"/>
+      <arg name="property_name" type="s" direction="in"/>
+      <arg name="value" type="v" direction="in"/>
+    </method>
+    <method name="GetAll">
+      <arg name="interface_name" type="s" direction="in"/>
+      <arg type="a{sv}" direction="out"/>
+    </method>
+    <!--
+     Emits the `org.freedesktop.DBus.Properties.PropertiesChanged` signal.
+     -->
+    <signal name="PropertiesChanged">
+      <arg name="interface_name" type="s"/>
+      <arg name="changed_properties" type="a{sv}"/>
+      <arg name="invalidated_properties" type="as"/>
+    </signal>
+  </interface>
+  <interface name="org.freedesktop.DBus.Peer">
+    <method name="Ping">
+    </method>
+    <method name="GetMachineId">
+      <arg type="s" direction="out"/>
+    </method>
+  </interface>
+  <interface name="org.freedesktop.DBus.Introspectable">
+    <method name="Introspect">
+      <arg type="s" direction="out"/>
+    </method>
+  </interface>
+</node>
