@@ -23,7 +23,7 @@ export class Extension implements IEnableableModule {
     // nothing
   }
 
-  async enable() {
+  enable() {
     Gio.Resource.load(
         `${Me.path}/resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource`
     )._register();
