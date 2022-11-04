@@ -109,8 +109,6 @@ export const gpuModeIndicator43 = GObject.registerClass(
 export const gpuModeIndicator = GObject.registerClass(
   class gpuModeIndicator extends QuickMenuToggle {
     connected: boolean = false;
-    pollerDelayTicks: number = 0;
-    timeoutPollerGpuPower: number | null = null;
     _supported = [];
     _vendor: string = "";
     _lastState: number = 6;
@@ -151,7 +149,6 @@ export const gpuModeIndicator = GObject.registerClass(
               supergfxctlGexExtensionInstance.populate();
 
               this.getVersion();
-              this.getSupported();
               this.getVendor();
               this.getGfxMode();
               this.getGpuPower();
@@ -526,8 +523,6 @@ export const gpuModeIndicator = GObject.registerClass(
 
     stop() {
       this.connected = false;
-      GLib.Source.remove(this.timeoutPollerGpuPower);
-      this.timeoutPollerGpuPower = null;
       this._proxy = null;
     }
   }
