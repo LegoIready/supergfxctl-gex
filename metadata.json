@@ -4,7 +4,7 @@
   "uuid": "supergfxctl-gex@asus-linux.org",
   "uuid-dev": "supergfxctl-gex-dev@asus-linux.org",
   "settings-schema": "org.gnome.shell.extensions.supergfxctl-gex",
-  "version": "5.0.2",
+  "version": "5.0.3",
   "supergfxctl": "5.0.1",
   "shell-version": [ "43", "44" ]
 }
