@@ -6,9 +6,11 @@
     "outDir": "./target",
     "forceConsistentCasingInFileNames": true,
     "downlevelIteration": true,
-    "lib": ["es2019"],
+    "lib": [
+      "es2019"
+    ],
     "pretty": true,
-    "sourceMap": true,
+    "sourceMap": false,
     "declaration": true,
     "removeComments": true,
     "incremental": true,
@@ -16,5 +18,8 @@
     "noUnusedParameters": true,
     "allowJs": true
   },
-  "include": ["src/*.ts", "src/**/.ts"]
+  "include": [
+    "src/*.ts",
+    "src/**/.ts"
+  ]
 }

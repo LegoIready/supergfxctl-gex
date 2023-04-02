@@ -1,5 +1,4 @@
 declare const global: any, imports: any;
-declare var sgfxctlExtension: Extension;
 const Main = imports.ui.main;
 // @ts-ignore
 const Me = imports.misc.extensionUtils.getCurrentExtension();
@@ -34,7 +33,7 @@ export class Extension implements IEnableableModule {
     }
 
     this.gpuModeIndicator = new Panel.gpuModeIndicator();
-    this.quickToggles = new Panel.gpuModeToggle();
+    this.quickToggles = new Panel.gpuModeToggle(this.gpuModeIndicator);
 
     // must be populated in any case!
     this.gpuModeIndicator._indicator = this.gpuModeIndicator._addIndicator();
@@ -59,6 +58,5 @@ export class Extension implements IEnableableModule {
 
 // @ts-ignore
 function init() {
-  sgfxctlExtension = new Extension();
-  return sgfxctlExtension;
+  return new Extension();
 }
