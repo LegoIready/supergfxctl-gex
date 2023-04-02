@@ -1,4 +1,4 @@
 export interface IEnableableModule {
-    enable(): void;
-    disable(): void;
+  enable(): void;
+  disable(): void;
 }
