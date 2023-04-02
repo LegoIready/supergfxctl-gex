@@ -1,5 +1,4 @@
 declare const global: any, imports: any;
-declare var sgfxctlExtension: any; // TODO: check if this is really needed
 //@ts-ignore
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 
@@ -34,13 +33,21 @@ function notify(
   main.messageTray.add(source);
   notification.setTransient(true);
 
-  if (action == 'logout') {
-    notification.setUrgency(3);
-    notification.addAction('Log Out Now!', () => {
-      Helpers.spawnCommandLine('gnome-session-quit');
-    });
-  } else {
-    notification.setUrgency(urgency);
+  switch (action) {
+    case 'logout':
+      notification.setUrgency(3);
+      notification.addAction('Log Out Now!', () => {
+        Helpers.spawnCommandLine('gnome-session-quit');
+      });
+      break;
+    case 'reboot':
+      notification.setUrgency(3);
+      notification.addAction('Reboot Now!', () => {
+        Helpers.spawnCommandLine('shutdown -ar now');
+      });
+      break;
+    default:
+      notification.setUrgency(urgency);
   }
 
   source.showNotification(notification);
@@ -64,6 +71,12 @@ export const gpuModeToggle = GObject.registerClass(
     _version: string[] = ['0', '0', '0'];
     _versionTested: string[] = Me.metadata.supergfxctl.toString().split('.');
     _gsVer = Helpers.getGnomeShellVersion();
+    _gpuModeIndicator: any = null;
+
+    constructor(gpuModeIndicator: any) {
+      super();
+      this._gpuModeIndicator = gpuModeIndicator;
+    }
 
     _init() {
       super._init();
@@ -283,25 +296,19 @@ export const gpuModeToggle = GObject.registerClass(
     }
 
     setIndicator() {
-      sgfxctlExtension.gpuModeIndicator.remove_actor(
-        sgfxctlExtension.gpuModeIndicator._indicator
-      );
+      this._gpuModeIndicator.remove_actor(this._gpuModeIndicator._indicator);
 
-      sgfxctlExtension.gpuModeIndicator._indicator.gicon = Resources.getIcon(
-        `gpu-${Labels.gfxLabels[sgfxctlExtension.quickToggles._lastState]}${
-          Labels.powerLabelFilename[
-            sgfxctlExtension.quickToggles._powerState
-          ] == 'active'
+      this._gpuModeIndicator._indicator.gicon = Resources.getIcon(
+        `gpu-${Labels.gfxLabels[this._lastState]}${
+          Labels.powerLabelFilename[this._powerState] == 'active'
             ? '-active'
             : ''
         }`
       );
-      sgfxctlExtension.gpuModeIndicator._indicator.style_class =
+      this._gpuModeIndicator._indicator.style_class =
         'supergfxctl-gex panel-icon system-status-icon';
 
-      sgfxctlExtension.gpuModeIndicator.add_actor(
-        sgfxctlExtension.gpuModeIndicator._indicator
-      );
+      this._gpuModeIndicator.add_actor(this._gpuModeIndicator._indicator);
     }
 
     connectNotifySignal() {
@@ -430,11 +437,7 @@ export const gpuModeToggle = GObject.registerClass(
           return true;
         } catch (e) {
           Log.error('Graphics Mode DBus switching failed!', e);
-          sgfxctlExtension.notify(
-            sgfxctlExtension.title,
-            e.toString(),
-            'gif/fire.gif'
-          );
+          notify(e.toString(), 'gif/fire.gif');
         }
       }
 
@@ -467,8 +470,7 @@ export const gpuModeToggle = GObject.registerClass(
           try {
             let mode = parseInt(this._proxy.ModeSync());
             if (Labels.gfxLabels[mode] == 'integrated')
-              sgfxctlExtension.notify(
-                sgfxctlExtension.title,
+              notify(
                 `Your dedicated GPU turned on while you are on the integrated mode. This should not happen. It could be that another application rescanned your PCI bus. Rebooting is advised.`,
                 'gif/fire.gif',
                 'reboot'
