@@ -1,10 +1,9 @@
 declare const global: any, imports: any;
 //@ts-ignore
 const Me = imports.misc.extensionUtils.getCurrentExtension();
-
-const Log = Me.imports.modules.log;
-
 const { Gio, GLib } = imports.gi;
+
+import * as Log from './log';
 
 export class File {
   public static DBus(name: string) {
@@ -25,30 +24,30 @@ export class File {
  * @param {string} name - A themed icon name
  * @return {Gio.Icon} A themed icon
  */
- export function getIcon(name) {
-
+export function getIcon(name) {
   // Setup the desktop icons
   const settings = imports.gi.St.Settings.get();
 
   // Preload our fallbacks
-  const iconPath = "resource://org/gnome/Shell/Extensions/supergfxctl-gex/icons/scalable";
+  const iconPath =
+    'resource://org/gnome/Shell/Extensions/supergfxctl-gex/icons/scalable';
   const iconNames = [
-    "dgpu-active",
-    "dgpu-off",
-    "dgpu-suspended",
-    "gpu-compute",
-    "gpu-compute-active",
-    "gpu-asusmuxdiscreet",
-    "gpu-asusmuxdiscreet-active",
-    "gpu-egpu",
-    "gpu-egpu-active",
-    "gpu-hybrid",
-    "gpu-hybrid-active",
-    "gpu-integrated",
-    "gpu-integrated-active",
-    "gpu-vfio",
-    "gpu-vfio-active",
-    "reboot"
+    'dgpu-active',
+    'dgpu-off',
+    'dgpu-suspended',
+    'gpu-compute',
+    'gpu-compute-active',
+    'gpu-asusmuxdiscreet',
+    'gpu-asusmuxdiscreet-active',
+    'gpu-egpu',
+    'gpu-egpu-active',
+    'gpu-hybrid',
+    'gpu-hybrid-active',
+    'gpu-integrated',
+    'gpu-integrated-active',
+    'gpu-vfio',
+    'gpu-vfio-active',
+    'reboot',
   ];
 
   // Check our GResource first
@@ -56,7 +55,7 @@ export class File {
 
   for (const iconName of iconNames) {
     _resource[iconName] = new Gio.FileIcon({
-      file: Gio.File.new_for_uri(`${iconPath}/${iconName}.svg`)
+      file: Gio.File.new_for_uri(`${iconPath}/${iconName}.svg`),
     });
   }
 
@@ -65,13 +64,12 @@ export class File {
   // system fallback
   let _desktop = new imports.gi.Gtk.IconTheme();
   _desktop.set_custom_theme(settings.gtk_icon_theme);
-  settings.connect("notify::gtk-icon-theme", (settings_) => {
+  settings.connect('notify::gtk-icon-theme', (settings_) => {
     _desktop.set_custom_theme(settings_.gtk_icon_theme);
   });
 
   // Check the desktop icon theme
-  if (_desktop.has_icon(name))
-    return new Gio.ThemedIcon({ name: name });
+  if (_desktop.has_icon(name)) return new Gio.ThemedIcon({ name: name });
 
   // Fallback to hoping it's in the theme somewhere
   return new Gio.ThemedIcon({ name: name });

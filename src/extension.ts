@@ -1,5 +1,5 @@
 declare const global: any, imports: any;
-declare var supergfxctlGexExtensionInstance: Extension;
+declare var sgfxctlExtension: Extension;
 const Main = imports.ui.main;
 // @ts-ignore
 const Me = imports.misc.extensionUtils.getCurrentExtension();
@@ -7,14 +7,12 @@ const Me = imports.misc.extensionUtils.getCurrentExtension();
 const { Gio } = imports.gi;
 
 import * as Log from './modules/log';
-import * as Panel from './modules/panel43';
-// @ts-ignore
-import * as Resources from './modules/resources';
+import * as Panel from './modules/panel';
 
-import { IEnableableModule } from "./interfaces/iEnableableModule";
+import { IEnableableModule } from './interfaces/iEnableableModule';
 
 export class Extension implements IEnableableModule {
-  public gpuModeIndicatorInstance = null;
+  public gpuModeIndicator = null;
   public quickToggles = null;
 
   systemMenu = null;
@@ -25,32 +23,27 @@ export class Extension implements IEnableableModule {
 
   enable() {
     Gio.Resource.load(
-        `${Me.path}/resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource`
+      `${Me.path}/resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource`
     )._register();
 
     this.systemMenu = Main.panel.statusArea.quickSettings;
 
-    if (typeof this.systemMenu == "undefined") {
-      Log.raw("init", "system menu is not defined");
+    if (typeof this.systemMenu == 'undefined') {
+      Log.raw('init', 'system menu is not defined');
       return false;
     }
 
-    this.gpuModeIndicatorInstance = new Panel.gpuModeIndicator43();
-    this.quickToggles = new Panel.gpuModeIndicator();
-  }
+    this.gpuModeIndicator = new Panel.gpuModeIndicator();
+    this.quickToggles = new Panel.gpuModeToggle();
 
-  public populate(){
-    this.gpuModeIndicatorInstance._indicator = this.gpuModeIndicatorInstance._addIndicator();
-    this.gpuModeIndicatorInstance._indicator.visible = true;
-    this.gpuModeIndicatorInstance.quickSettingsItems.push(this.quickToggles);
+    // must be populated in any case!
+    this.gpuModeIndicator._indicator = this.gpuModeIndicator._addIndicator();
+    this.gpuModeIndicator._indicator.visible = true;
+    this.gpuModeIndicator.quickSettingsItems.push(this.quickToggles);
 
     this.systemMenu._indicators.remove_child(this.systemMenu._system);
-    this.systemMenu._indicators.add_child(this.gpuModeIndicatorInstance);
-
-    this.systemMenu._addItems(
-      this.gpuModeIndicatorInstance.quickSettingsItems
-    );
-
+    this.systemMenu._indicators.add_child(this.gpuModeIndicator);
+    this.systemMenu._addItems(this.gpuModeIndicator.quickSettingsItems);
     this.systemMenu._indicators.add_child(this.systemMenu._system);
   }
 
@@ -58,13 +51,14 @@ export class Extension implements IEnableableModule {
     this.quickToggles.stop();
     this.quickToggles.destroy();
     this.quickToggles = null;
-    this.gpuModeIndicatorInstance.destroy();
-    this.gpuModeIndicatorInstance = null;
+
+    this.gpuModeIndicator.destroy();
+    this.gpuModeIndicator = null;
   }
 }
 
 // @ts-ignore
 function init() {
-  supergfxctlGexExtensionInstance = new Extension();
-  return supergfxctlGexExtensionInstance;
+  sgfxctlExtension = new Extension();
+  return sgfxctlExtension;
 }
