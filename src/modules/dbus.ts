@@ -1,5 +1,5 @@
 declare const imports: any;
-// @ts-ignore
+// @ts-ignore: Me must be declared (even if unused) to allow external imports
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 const { Gio } = imports.gi;
 
@@ -18,7 +18,7 @@ export class DBus {
   private proxy!: any;
   private sgfxVendor = '';
   private sgfxLastState = 6; // 6 is unknonwn (+1 if v5.1.1)
-  private sgfxPowerState = 3; // 3 is unknown - (+2 if v5.1.1)
+  private sgfxPowerState = 3; // 3 is off
   private sgfxSupportedGPUs: number[] = [];
 
   public connected = false;
@@ -85,7 +85,6 @@ export class DBus {
       // adjustments if v5.1.1 or above
       if (this.labels.v51) {
         this.sgfxLastState = 7;
-        this.sgfxPowerState = 5;
       }
 
       // calling public getter (without assignment to prefill privates)
@@ -198,7 +197,7 @@ export class DBus {
       this.proxy.connectSignal(
         'NotifyGfxStatus',
         // @ts-ignore
-        (proxy: any = null, name: string, value: object) => {
+        (proxy: any = null, name: string, value: number[]) => {
           if (this.sgfxPowerState !== value[0]) {
             this.sgfxPowerState = value[0];
 
@@ -214,11 +213,11 @@ export class DBus {
                     'reboot'
                   );
                 else if (this.sgfxLastState !== mode) this.sgfxLastState = mode;
-                this.gpuModeToggle.refresh();
               } catch (e) {
                 Log.error('Graphics Mode DBus getting mode failed!', e);
               }
             }
+            this.gpuModeToggle.refresh();
           }
         }
       );
@@ -263,7 +262,7 @@ export class DBus {
   public set gfxMode(mode: number) {
     try {
       this.proxy.SetModeSync(mode);
-    } catch (e) {
+    } catch (e: any) {
       Log.error('Graphics Mode DBus switching failed!', e);
       PanelHelper.notify(e.toString(), 'gif/fire.gif');
     }
@@ -275,14 +274,13 @@ export class DBus {
    */
   public get gpuPower(): number {
     try {
-      return (this.sgfxPowerState = parseInt(
-        this.proxy.PowerSync().toString().trim()
-      ));
+      this.sgfxPowerState = parseInt(this.proxy.PowerSync().toString().trim());
     } catch (e) {
       Log.error('Graphics Mode DBus getting power mode failed!', e);
+      this.sgfxPowerState = 3;
     }
 
-    return (this.sgfxPowerState = 3);
+    return this.sgfxPowerState;
   }
 
   /**
@@ -306,7 +304,7 @@ export class DBus {
    * @returns {number} the last power-state
    */
   public get lastPowerState(): number {
-    return this.connected ? this.sgfxPowerState : 3 + (this.labels.v51 ? 2 : 0);
+    return this.connected ? this.sgfxPowerState : 3;
   }
 
   /**

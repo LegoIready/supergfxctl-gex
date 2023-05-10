@@ -1,8 +1,6 @@
 declare const imports: any;
-// @ts-ignore
-const Me = imports.misc.extensionUtils.getCurrentExtension();
 
-// needed to aqquire gnome-shell version
+// needed to acquire gnome-shell version
 const Config = imports.misc.config;
 const [major] = Config.PACKAGE_VERSION.split('.').map((s: string) => Number(s));
 

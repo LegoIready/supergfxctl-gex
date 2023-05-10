@@ -1,4 +1,4 @@
-declare const log, logError: any;
+declare const log: any, logError: any;
 
 /**
  * RAW Logging abstraction

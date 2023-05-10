@@ -1,5 +1,4 @@
-declare const global: any, imports: any;
-//@ts-ignore
+declare const imports: any;
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 const { Gio, GLib } = imports.gi;
 
@@ -35,7 +34,7 @@ export class Icon {
    * @param {string} name - A (themed) icon name or path
    * @return {Gio.Icon} A (themed) icon
    */
-  public static getByName(name) {
+  public static getByName(name: string) {
     const iconPath =
       'resource://org/gnome/Shell/Extensions/supergfxctl-gex/icons/scalable';
     const iconNames = [
@@ -59,8 +58,8 @@ export class Icon {
       'reboot',
     ];
 
-    const res = {};
-    for (const iconName of iconNames) {
+    const res: { [key: string]: string } = {};
+    for (let iconName of iconNames) {
       res[iconName] = new Gio.FileIcon({
         file: Gio.File.new_for_uri(`${iconPath}/${iconName}.svg`),
       });

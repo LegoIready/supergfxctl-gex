@@ -1,5 +1,5 @@
 declare const imports: any;
-// @ts-ignore
+// @ts-ignore: Me must be declared (even if unused) to allow external imports
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 
 import { VersionHelper, VersionNumber } from './version_helper';

@@ -1,6 +1,5 @@
-declare const global: any, imports: any;
+declare const imports: any;
 const Main = imports.ui.main;
-// @ts-ignore
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 
 const { Gio } = imports.gi;
@@ -11,9 +10,9 @@ import * as Panel from './modules/panel';
 import { IEnableableModule } from './interfaces/iEnableableModule';
 
 export class Extension implements IEnableableModule {
-  private gpuModeIndicator = null;
-  private quickToggles = null;
-  private systemMenu = null;
+  private gpuModeIndicator: any = null;
+  private quickToggles: any = null;
+  private systemMenu: any = null;
 
   /**
    * GJS enable() implementation - enables the extension (called by GS)
@@ -63,15 +62,10 @@ export class Extension implements IEnableableModule {
    * disables/unloads the extension
    */
   public disable(): void {
-    if (this.quickToggles !== null) {
-      this.quickToggles.disable();
-      this.quickToggles = null;
-    }
-
-    if (this.gpuModeIndicator !== null) {
-      this.gpuModeIndicator.destroy();
-      this.gpuModeIndicator = null;
-    }
+    this.quickToggles?.disable();
+    this.gpuModeIndicator?.destroy();
+    this.quickToggles = null;
+    this.gpuModeIndicator = null;
   }
 }
 

@@ -1,5 +1,5 @@
-declare const global: any, imports: any;
-//@ts-ignore
+declare const imports: any;
+// @ts-ignore: Me must be declared (even if unused) to allow external imports
 const Me = imports.misc.extensionUtils.getCurrentExtension();
 
 const { GObject } = imports.gi;
@@ -28,8 +28,8 @@ export const gpuModeIndicator = GObject.registerClass(
  */
 export const gpuModeToggle = GObject.registerClass(
   class gpuModeToggle extends QuickMenuToggle {
-    private _dbus: DBus = null;
-    private _labels!: LabelHelper;
+    private _dbus?: DBus;
+    private _labels?: LabelHelper;
     private _gpuModeIndicator: any = null;
     private _gpuModeItems = new Map();
 
@@ -59,7 +59,7 @@ export const gpuModeToggle = GObject.registerClass(
      */
     public refresh(): void {
       // avoid race-condition on signal change during init
-      if (this._dbus === null) return;
+      if (this._dbus === undefined || this._labels === undefined) return;
 
       this._gpuModeSection.removeAll();
       this._gpuModeItems.clear();
@@ -76,7 +76,7 @@ export const gpuModeToggle = GObject.registerClass(
             )
           );
           item.connect('activate', () => {
-            this._dbus.gfxMode = element;
+            if (this._dbus !== undefined) this._dbus.gfxMode = element;
           });
           this._gpuModeItems.set(element, item);
           this._gpuModeSection.addMenuItem(item);
@@ -146,8 +146,9 @@ export const gpuModeToggle = GObject.registerClass(
      * adds the indicator icon
      */
     public addIndicator(): void {
-      this._gpuModeIndicator.remove_actor(this._gpuModeIndicator._indicator);
+      if (this._dbus === undefined || this._labels === undefined) return;
 
+      this._gpuModeIndicator.remove_actor(this._gpuModeIndicator._indicator);
       this._gpuModeIndicator._indicator.gicon = Resources.Icon.getByName(
         `gpu-${this._labels.get(LabelType.Gfx, this._dbus.lastState)}${
           this._labels.get(
@@ -170,8 +171,8 @@ export const gpuModeToggle = GObject.registerClass(
     public disable(): void {
       this.destroy();
 
-      this._dbus = null;
-      this._labels = null;
+      this._dbus = undefined;
+      this._labels = undefined;
       this._gpuModeIndicator = null;
     }
   }

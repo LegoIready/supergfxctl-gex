@@ -1,13 +1,13 @@
 {
   "compileOnSave": true,
   "compilerOptions": {
-    "target": "es2019",
-    "strict": false,
+    "target": "es2022",
+    "strict": true,
     "outDir": "./target",
     "forceConsistentCasingInFileNames": true,
     "downlevelIteration": true,
     "lib": [
-      "es2019"
+      "es2022"
     ],
     "pretty": true,
     "sourceMap": false,
