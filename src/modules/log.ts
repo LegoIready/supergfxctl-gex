@@ -1,23 +1,51 @@
-declare const log: any;
+declare const log, logError: any;
 
-export function raw(text: string = '', prefix: string = '') {
-  log(`supergfxctl-gex: ${prefix} ${text}`);
+/**
+ * RAW Logging abstraction
+ * @param {string} text log message
+ * @param {string} prefix a variable prefix like '[TEST]' (optional)
+ * @param {any} obj an object to dump (optional)
+ */
+export function raw(text: string, prefix: string = '', obj: any = null): void {
+  if (obj !== null) {
+    log(`supergfxctl-gex: ${prefix} ${text}\nobj:\n${JSON.stringify(obj)}`);
+  } else {
+    log(`supergfxctl-gex: ${prefix} ${text}`);
+  }
 }
 
-export function info(text: string) {
-  raw(text, '[INFO]');
+/**
+ * logs a message with "info" level
+ * @param {string} text log message
+ * @param {any} obj an object to dump (optional)
+ */
+export function info(text: string, obj: any = null) {
+  raw(text, '[INFO]', obj);
 }
 
+/**
+ * logs an error message
+ * @param {string} text message
+ * @param {any} e exception object
+ */
 export function error(text: string, e: any = null) {
-  // raw(text, '[ERROR]', e);
-  // @ts-ignore
   logError(e, `supergfxctl-gex: ${text}`);
 }
 
-export function warn(text: string) {
-  raw(text, '[WARN]');
+/**
+ * logs a message with "warn" level
+ * @param {string} text log message
+ * @param {any} obj an object to dump (optional)
+ */
+export function warn(text: string, obj: any = null) {
+  raw(text, '[WARN]', obj);
 }
 
-export function debug(text: string) {
-  raw(text, '[DEBUG]');
+/**
+ * logs a message with "debug" level
+ * @param {string} text log message
+ * @param {any} obj an object to dump (optional)
+ */
+export function debug(text: string, obj: any = null) {
+  raw(text, '[DEBUG]', obj);
 }

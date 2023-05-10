@@ -1,6 +1,7 @@
 *.zip
 *.swp
 _build
+public
 target
 schemas/gschemas.compiled
 .confirm_shortcut_change

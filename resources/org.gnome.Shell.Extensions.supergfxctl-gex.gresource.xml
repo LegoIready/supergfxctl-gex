@@ -5,18 +5,20 @@
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/dgpu-active.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/dgpu-off.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/dgpu-suspended.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-compute.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-compute-active.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-asusmuxdiscreet.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-asusmuxdiscreet-active.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-egpu.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-asusmuxdiscreet.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-compute-active.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-compute.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-egpu-active.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-hybrid.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-egpu.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-hybrid-active.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-integrated.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-hybrid.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-integrated-active.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-vfio.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-integrated.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-nvidianomodeset-active.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-nvidianomodeset.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-vfio-active.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/gpu-vfio.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/reboot.svg</file>
   </gresource>
 </gresources>
