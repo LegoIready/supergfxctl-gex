@@ -1,4 +1,6 @@
 #!/bin/sh
+
+## first level of iteration (src directory)
 for file in target/*.js; do
   sed -i \
     -e 's#export function#function#g' \
@@ -8,32 +10,46 @@ for file in target/*.js; do
     $file
   sed -i -E 's/export class (\w+)/var \1 = class \1/g' $file
   sed -i -E "s/import \* as (\w+) from '.\/modules\/(\w+)'/const \1 = Me.imports.modules.\2/g" $file
+  sed -i -E "s/import \* as (\w+) from '.\/helpers\/(\w+)'/const \1 = Me.imports.helpers.\2/g" $file
   sed -i -E "s/import \* as (\w+) from '.\/(\w+)'/const \1 = Me.imports.\2/g" $file
   sed -i -E "s/from '.\/modules\/(\w+)'/= Me.imports.modules.\1/g" $file
+  sed -i -E "s/from '.\/helpers\/(\w+)'/= Me.imports.helpers.\1/g" $file
   sed -i -E "s/from '.\/(\w+)'/= Me.imports.\1/g" $file
-  sed -i -E "s/import \{/var \{/g" $file
+  sed -i -E "s/import \{/const \{/g" $file
   sed -i -E "s/^var /\nvar /g" $file
+  for t in get set switch while for try; do
+    sed -i -E "s/^([\ ]{0,32})${t} /\n\1${t} /g" $file
+  done
   sed -i -E "s/^class/\nclass/g" $file
   sed -i -E "s/^function/\nfunction/g" $file
   sed -i -Er 's/^([ \w])\1{0,16}.\w+\(.*\).(\{)$/\n&/g' $file
   sed -i -E '1{/^$/d}' $file
 done
-for file in target/modules/*.js; do
-  sed -i \
-    -e 's#export function#function#g' \
-    -e 's#export var#var#g' \
-    -e 's#export const#var#g' \
-    -e 's#Object.defineProperty(exports, "__esModule", { value: true });#var exports = {};#g' \
-    $file
-  sed -i -E 's/export class (\w+)/var \1 = class \1/g' $file
-  sed -i -E "s/import \* as (\w+) from '.\/(\w+)'/const \1 = Me.imports.modules.\2/g" $file
-  sed -i -E "s/from '.\/(\w+)'/= Me.imports.modules.\1/g" $file
-  sed -i -E "s/import \{/var \{/g" $file
-  sed -i -E "s/^var /\nvar /g" $file
-  sed -i -E "s/^class/\nclass/g" $file
-  sed -i -E "s/^function/\nfunction/g" $file
-  sed -i -Er 's/^([ \w])\1{0,16}.\w+\(.*\).(\{)$/\n&/g' $file
-  sed -i -E '1{/^$/d}' $file
+
+## iterating through defined subdirs
+for path in helpers modules; do
+  for file in target/${path}/*.js; do
+    sed -i \
+      -e 's#export function#function#g' \
+      -e 's#export var#var#g' \
+      -e 's#export const#var#g' \
+      -e 's#Object.defineProperty(exports, "__esModule", { value: true });#var exports = {};#g' \
+      $file
+    sed -i -E 's/export class (\w+)/var \1 = class \1/g' $file
+    sed -i -E "s/import \* as (\w+) from '.\/(\w+)'/const \1 = Me.imports.${path}.\2/g" $file
+    sed -i -E "s/import \* as (\w+) from '..\/(\w+)\/(\w+)'/const \1 = Me.imports.\2.\3/g" $file
+    sed -i -E "s/from '.\/(\w+)'/= Me.imports.${path}.\1/g" $file
+    sed -i -E "s/from '..\/(\w+)\/(\w+)'/= Me.imports.\1.\2/g" $file
+    sed -i -E "s/import \{/const \{/g" $file
+    sed -i -E "s/^var /\nvar /g" $file
+    for t in get set switch while for try; do
+      sed -i -E "s/^([\ ]{0,32})${t} /\n\1${t} /g" $file
+    done
+    sed -i -E "s/^class/\nclass/g" $file
+    sed -i -E "s/^function/\nfunction/g" $file
+    sed -i -Er 's/^([ \w])\1{0,16}.\w+\(.*\).(\{)$/\n&/g' $file
+    sed -i -E '1{/^$/d}' $file
+  done
 done
 
 exit 0

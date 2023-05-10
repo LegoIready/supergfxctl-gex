@@ -11,16 +11,15 @@ import * as Panel from './modules/panel';
 import { IEnableableModule } from './interfaces/iEnableableModule';
 
 export class Extension implements IEnableableModule {
-  public gpuModeIndicator = null;
-  public quickToggles = null;
+  private gpuModeIndicator = null;
+  private quickToggles = null;
+  private systemMenu = null;
 
-  systemMenu = null;
-
-  constructor() {
-    // nothing
-  }
-
-  enable() {
+  /**
+   * GJS enable() implementation - enables the extension (called by GS)
+   * @returns {boolean} enable state
+   */
+  public enable(): boolean {
     Gio.Resource.load(
       `${Me.path}/resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource`
     )._register();
@@ -36,27 +35,50 @@ export class Extension implements IEnableableModule {
     this.quickToggles = new Panel.gpuModeToggle(this.gpuModeIndicator);
 
     // must be populated in any case!
-    this.gpuModeIndicator._indicator = this.gpuModeIndicator._addIndicator();
-    this.gpuModeIndicator._indicator.visible = true;
     this.gpuModeIndicator.quickSettingsItems.push(this.quickToggles);
+    this.enableSystemMenu();
 
-    this.systemMenu._indicators.remove_child(this.systemMenu._system);
-    this.systemMenu._indicators.add_child(this.gpuModeIndicator);
-    this.systemMenu._addItems(this.gpuModeIndicator.quickSettingsItems);
-    this.systemMenu._indicators.add_child(this.systemMenu._system);
+    return true;
   }
 
-  disable() {
-    this.quickToggles.stop();
-    this.quickToggles.destroy();
-    this.quickToggles = null;
+  /**
+   * enables the system (indicator) menu
+   */
+  private enableSystemMenu(): void {
+    this.systemMenu._indicators.remove_child(this.systemMenu._system);
+    this.systemMenu._indicators.add_child(this.gpuModeIndicator);
+    this.systemMenu._indicators.add_child(this.systemMenu._system);
 
-    this.gpuModeIndicator.destroy();
-    this.gpuModeIndicator = null;
+    // insert above Background-Processes
+    this.systemMenu._addItems(this.gpuModeIndicator.quickSettingsItems);
+    for (const item of this.gpuModeIndicator.quickSettingsItems) {
+      this.systemMenu.menu._grid.set_child_below_sibling(
+        item,
+        this.systemMenu._backgroundApps.quickSettingsItems[0]
+      );
+    }
+  }
+
+  /**
+   * disables/unloads the extension
+   */
+  public disable(): void {
+    if (this.quickToggles !== null) {
+      this.quickToggles.disable();
+      this.quickToggles = null;
+    }
+
+    if (this.gpuModeIndicator !== null) {
+      this.gpuModeIndicator.destroy();
+      this.gpuModeIndicator = null;
+    }
   }
 }
 
-// @ts-ignore
-function init() {
+/**
+ * main initiator, called by GS (extension)
+ * @returns Extension instance (myself)
+ */
+export function init(): Extension {
   return new Extension();
 }

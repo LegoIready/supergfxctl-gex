@@ -1,14 +1,15 @@
 {
   "name": "supergfxctl-gex",
-  "version": "5.0.4",
-  "supergfxctl": "5.0.1",
+  "version": "5.1.0",
   "description": "supergfxctl-gex is a frontend for supergfxctl that was born inside the asus-linux.org community. supergfxctl is required for this extension to work. It is tested on a variaty of laptops including Intel / Nvidia, AMD / Nvidia, Intel / AMD and AMD / AMD GPU combinations.\n\nIt is a platform agnostic tool for hybrid graphics laptops.\n\nsupergfxctl gets packages by the community for Fedora and Arch. But without much of a hastle can be compiled for every systemd based Linux distribution.\n\nTo learn more about it, please have a look at:\n\nhttps://gitlab.com/asus-linux/supergfxctl\nhttps://asus-linux.org/",
   "main": "_build/extension.js",
   "dependencies": {
     "npm-run-all": "^4.1.5",
-    "typescript": "^4.3.5"
+    "typescript": "^5.0.4"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "typedoc": "^0.24.6"
+  },
   "scripts": {
     "build:clean": "rm -rf _build && rm -rf target",
     "build:compile": "scripts/compile",
@@ -22,7 +23,8 @@
     "install-user": "scripts/install",
     "install-dev": "scripts/install dev",
     "uninstall-local": "scripts/uninstall",
-    "zip": "scripts/zipit"
+    "zip": "scripts/zipit",
+    "gen:docs-ci": "typedoc --out ./public src/*.ts src/**/*.ts"
   },
   "repository": {
     "type": "git",
@@ -37,6 +39,9 @@
     "typescript"
   ],
   "author": "Marco Laux",
+  "contributes": {
+    "name": "Armas Spann"
+  },
   "license": "MPL-2",
   "bugs": {
     "url": "https://gitlab.com/asus-linux/supergfxctl-gex/issues"
