@@ -1,11 +1,12 @@
-declare const imports: any;
+// declare const imports: any;
 
 // needed to acquire gnome-shell version
-const Config = imports.misc.config;
+//const Config = imports.misc.config;
+//@ts-ignore
+import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 const [major] = Config.PACKAGE_VERSION.split('.').map((s: string) => Number(s));
 
-// VersionNumber type
-export declare type VersionNumber = [number, number, number];
+import { VersionNumber } from '../types/version_number';
 
 export class VersionHelper {
   private curVersion!: VersionNumber;

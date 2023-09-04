@@ -1,18 +1,25 @@
 declare const imports: any;
-const Main = imports.ui.main;
-const Me = imports.misc.extensionUtils.getCurrentExtension();
-
-const { Gio } = imports.gi;
+//const Main = imports.ui.main;
+// const { Gio } = imports.gi;
+// @ts-ignore: new import-scheme (GS >=45)
+import Gio from 'gi://Gio';
+// @ts-ignore: new import-scheme (GS >=45)
+import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
+// @ts-ignore: new import-scheme (GS >=45)
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import * as Log from './modules/log';
 import * as Panel from './modules/panel';
-
 import { IEnableableModule } from './interfaces/iEnableableModule';
 
-export class Extension implements IEnableableModule {
+export default class SuperGfxExtension
+  extends Extension
+  implements IEnableableModule
+{
   private gpuModeIndicator: any = null;
   private quickToggles: any = null;
   private systemMenu: any = null;
+  //private path = '.'; //imports.misc.extensionUtils.getCurrentExtension().path;
 
   /**
    * GJS enable() implementation - enables the extension (called by GS)
@@ -20,7 +27,8 @@ export class Extension implements IEnableableModule {
    */
   public enable(): boolean {
     Gio.Resource.load(
-      `${Me.path}/resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource`
+      super.path +
+        '/resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource'
     )._register();
 
     this.systemMenu = Main.panel.statusArea.quickSettings;
@@ -30,8 +38,11 @@ export class Extension implements IEnableableModule {
       return false;
     }
 
-    this.gpuModeIndicator = new Panel.gpuModeIndicator();
-    this.quickToggles = new Panel.gpuModeToggle(this.gpuModeIndicator);
+    this.gpuModeIndicator = new Panel.GpuModeIndicator();
+    this.quickToggles = new Panel.GpuModeToggle(
+      this.gpuModeIndicator,
+      super.path
+    );
 
     // must be populated in any case!
     this.gpuModeIndicator.quickSettingsItems.push(this.quickToggles);
@@ -74,5 +85,5 @@ export class Extension implements IEnableableModule {
  * @returns Extension instance (myself)
  */
 export function init(): Extension {
-  return new Extension();
+  return new SuperGfxExtension();
 }

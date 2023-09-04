@@ -1,13 +1,19 @@
-declare const imports: any;
+// declare const imports: any;
 // @ts-ignore: Me must be declared (even if unused) to allow external imports
-const Me = imports.misc.extensionUtils.getCurrentExtension();
-const { Gio } = imports.gi;
+// const Me = imports.misc.extensionUtils.getCurrentExtension();
+
+// const { Gio } = imports.gi;
+// @ts-ignore: new import-scheme (GS >=45)
+import Gio from 'gi://Gio';
 
 import * as Resources from '../helpers/resource_helpers';
 import * as Log from './log';
-import { VersionNumber } from '../helpers/version_helper';
+
 import { PanelHelper } from '../helpers/panel_helper';
-import { LabelHelper, LabelType } from '../helpers/label_helper';
+import { LabelHelper } from '../helpers/label_helper';
+import { LabelType } from '../types/label_type';
+import { VersionNumber } from '../types/version_number';
+import { GpuModeToggle } from './panel';
 
 /**
  * DBus implementation for supergfxd (supergfxctl)
@@ -23,10 +29,10 @@ export class DBus {
 
   public connected = false;
 
-  constructor(gpuModeToggle: any) {
+  constructor(gpuModeToggle: typeof GpuModeToggle) {
     this.gpuModeToggle = gpuModeToggle;
     this.proxy = new Gio.DBusProxy.makeProxyWrapper(
-      Resources.File.DBus('org-supergfxctl-gfx-5')
+      Resources.File.DBus('org-supergfxctl-gfx-5', this.gpuModeToggle._exPath)
     )(Gio.DBus.system, 'org.supergfxctl.Daemon', '/org/supergfxctl/Gfx');
 
     // initialize it

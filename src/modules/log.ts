@@ -1,5 +1,3 @@
-declare const log: any, logError: any;
-
 /**
  * RAW Logging abstraction
  * @param {string} text log message
@@ -8,9 +6,11 @@ declare const log: any, logError: any;
  */
 export function raw(text: string, prefix: string = '', obj: any = null): void {
   if (obj !== null) {
-    log(`supergfxctl-gex: ${prefix} ${text}\nobj:\n${JSON.stringify(obj)}`);
+    console.log(
+      `supergfxctl-gex: ${prefix} ${text}\nobj:\n${JSON.stringify(obj)}`
+    );
   } else {
-    log(`supergfxctl-gex: ${prefix} ${text}`);
+    console.log(`supergfxctl-gex: ${prefix} ${text}`);
   }
 }
 
@@ -29,7 +29,8 @@ export function info(text: string, obj: any = null) {
  * @param {any} e exception object
  */
 export function error(text: string, e: any = null) {
-  logError(e, `supergfxctl-gex: ${text}`);
+  //logError(e, `supergfxctl-gex: ${text}`);
+  raw(text, '[ERROR]', e);
 }
 
 /**

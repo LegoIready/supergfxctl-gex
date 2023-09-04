@@ -1,6 +1,9 @@
-declare const imports: any;
-const Me = imports.misc.extensionUtils.getCurrentExtension();
-const { Gio, GLib } = imports.gi;
+declare const imports: any; // stupid workaround for non-ESM modules (ByteArray in this case)
+// const { Gio, GLib } = imports.gi;
+// @ts-ignore: new import-scheme (GS >=45)
+import Gio from 'gi://Gio';
+// @ts-ignore: new import-scheme (GS >=45)
+import GLib from 'gi://GLib';
 
 import * as Log from '../modules/log';
 
@@ -8,13 +11,14 @@ import * as Log from '../modules/log';
  * File abstraction to load files for desired purposes
  */
 export class File {
+  //private static myPath = '.'; //imports.misc.extensionUtils.getCurrentExtension().path;
   /**
    * loads DBus XML file and return its content as string (byte[] -> string)
    * @param {string} name filename without extension or path
    * @returns {string|undefined} file content
    */
-  public static DBus(name: string): string | undefined {
-    const file = `${Me.path}/resources/dbus/${name}.xml`;
+  public static DBus(name: string, path: string = ''): string | undefined {
+    const file = `${path}/resources/dbus/${name}.xml`;
     try {
       const [ok, bytes] = GLib.file_get_contents(file);
       if (!ok) Log.warn(`Couldn't read contents of "${file}"`);

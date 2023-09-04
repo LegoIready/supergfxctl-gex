@@ -1,8 +1,18 @@
 declare const imports: any;
 // @ts-ignore: Me must be declared (even if unused) to allow external imports
-const Me = imports.misc.extensionUtils.getCurrentExtension();
+// const Me = imports.misc.extensionUtils.getCurrentExtension();
+
+/*
 const Util = imports.misc.util;
-const { main, messageTray } = imports.ui;
+const { main: Main, messageTray: MessageTray } = imports.ui;
+*/
+
+// @ts-ignore
+import * as Util from 'resource:///org/gnome/shell/misc/util.js';
+// @ts-ignore
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+// @ts-ignore
+import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import * as Resources from './resource_helpers';
 
@@ -21,19 +31,19 @@ export class PanelHelper {
     urgency: number = 2
   ): void {
     const params = { gicon: Resources.Icon.getByName(icon) };
-    const source = new messageTray.Source(
+    const source = new MessageTray.Source(
       'Super Graphics Control',
       icon,
       params
     );
-    const notification = new messageTray.Notification(
+    const notification = new MessageTray.Notification(
       source,
       'Super Graphics Control',
       details,
       params
     );
 
-    main.messageTray.add(source);
+    Main.messageTray.add(source);
     notification.setTransient(true);
 
     switch (action) {

@@ -1,16 +1,9 @@
-declare const imports: any;
+// declare const imports: any;
 // @ts-ignore: Me must be declared (even if unused) to allow external imports
-const Me = imports.misc.extensionUtils.getCurrentExtension();
+// const Me = imports.misc.extensionUtils.getCurrentExtension();
 
 import { VersionHelper, VersionNumber } from './version_helper';
-
-export enum LabelType {
-  Gfx,
-  GfxMenu,
-  Power,
-  PowerFileName,
-  UserAction,
-}
+import { LabelType } from '../types/label_type';
 
 export class LabelHelper {
   private _gfxLabels: string[] = [
@@ -151,17 +144,18 @@ export class LabelHelper {
     return this.get(type, idx) === comp;
   }
 
-  // supported versions
-  public get v50(): boolean {
+  private isVersion(major: number = 5, minor: number = 0): boolean {
     return this.vHelper.isBetween(this.vHelper.currentVersion, [
-      [5, 0, 0],
-      [5, 0, 9999],
+      [major, minor, 0],
+      [major, minor, 9999],
     ]);
   }
+
+  // supported versions
+  public get v50() {
+    return this.isVersion(5, 0);
+  }
   public get v51(): boolean {
-    return this.vHelper.isBetween(this.vHelper.currentVersion, [
-      [5, 1, 0],
-      [5, 1, 9999],
-    ]);
+    return this.isVersion(5, 1);
   }
 }

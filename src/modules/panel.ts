@@ -1,22 +1,35 @@
-declare const imports: any;
+// declare const imports: any;
 // @ts-ignore: Me must be declared (even if unused) to allow external imports
-const Me = imports.misc.extensionUtils.getCurrentExtension();
+// const Me = imports.misc.extensionUtils.getCurrentExtension();
 
+/*
 const { GObject } = imports.gi;
-const { popupMenu } = imports.ui;
+const { popupMenu: PopupMenu } = imports.ui;
 const { QuickMenuToggle, SystemIndicator } = imports.ui.quickSettings;
+*/
+
+// @ts-ignore: new import-scheme (GS >=45)
+import GObject from 'gi://GObject';
+// @ts-ignore: new import-scheme (GS >=45)
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {
+  QuickMenuToggle,
+  SystemIndicator,
+  // @ts-ignore: new import-scheme (GS >=45)
+} from 'resource:///org/gnome/shell/ui/quickSettings.js';
 
 import * as Resources from '../helpers/resource_helpers';
 import { DBus } from './dbus';
-import { LabelHelper, LabelType } from '../helpers/label_helper';
+import { LabelHelper } from '../helpers/label_helper';
+import { LabelType } from '../types/label_type';
 
 // export const Title = 'supergfxctl';
 
 /**
  * indicator icon
  */
-export const gpuModeIndicator = GObject.registerClass(
-  class gpuModeIndicator extends SystemIndicator {
+export const GpuModeIndicator = GObject.registerClass(
+  class GpuModeIndicator extends SystemIndicator {
     constructor() {
       super();
     }
@@ -26,15 +39,19 @@ export const gpuModeIndicator = GObject.registerClass(
 /**
  * menu toggle (QuickToggle)
  */
-export const gpuModeToggle = GObject.registerClass(
-  class gpuModeToggle extends QuickMenuToggle {
+export const GpuModeToggle = GObject.registerClass(
+  class GpuModeToggle extends QuickMenuToggle {
     private _dbus?: DBus;
     private _labels?: LabelHelper;
     private _gpuModeIndicator: any = null;
     private _gpuModeItems = new Map();
 
-    constructor(gpuModeIndicator: any) {
+    // implicit read inside DBus->File(.., path)
+    _exPath!: string;
+
+    constructor(gpuModeIndicator: any, exPath: string = '') {
       super();
+      this._exPath = exPath;
 
       // set DI and initialize indicator
       this._gpuModeIndicator = gpuModeIndicator;
@@ -45,7 +62,9 @@ export const gpuModeToggle = GObject.registerClass(
       this._gpuModeIndicator._indicator.visible = true;
 
       // populate menu
-      this._gpuModeSection = new popupMenu.PopupMenuSection();
+      // @ts-ignore
+      this._gpuModeSection = new PopupMenu.PopupMenuSection();
+      // @ts-ignore
       this.menu.addMenuItem(this._gpuModeSection);
 
       // initialize DBus
@@ -61,6 +80,7 @@ export const gpuModeToggle = GObject.registerClass(
       // avoid race-condition on signal change during init
       if (this._dbus === undefined || this._labels === undefined) return;
 
+      // @ts-ignore
       this._gpuModeSection.removeAll();
       this._gpuModeItems.clear();
 
@@ -69,7 +89,7 @@ export const gpuModeToggle = GObject.registerClass(
       for (const key in this._dbus.supported) {
         if (Object.prototype.hasOwnProperty.call(this._dbus.supported, key)) {
           const element = this._dbus.supported[key];
-          const item = new popupMenu.PopupImageMenuItem(
+          const item = new PopupMenu.PopupImageMenuItem(
             this._labels.get(LabelType.GfxMenu, element),
             Resources.Icon.getByName(
               `gpu-${this._labels.get(LabelType.Gfx, element)}`
@@ -79,21 +99,23 @@ export const gpuModeToggle = GObject.registerClass(
             if (this._dbus !== undefined) this._dbus.gfxMode = element;
           });
           this._gpuModeItems.set(element, item);
+          // @ts-ignore
           this._gpuModeSection.addMenuItem(item);
         }
       }
 
-      this._gpuModeSection.addMenuItem(new popupMenu.PopupSeparatorMenuItem());
+      // @ts-ignore
+      this._gpuModeSection.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
       for (const [profile, item] of this._gpuModeItems) {
         item.setOrnament(
           profile === lastState
-            ? popupMenu.Ornament.DOT
-            : popupMenu.Ornament.NONE
+            ? PopupMenu.Ornament.DOT
+            : PopupMenu.Ornament.NONE
         );
       }
 
-      let powerItem = new popupMenu.PopupImageMenuItem(
+      let powerItem = new PopupMenu.PopupImageMenuItem(
         `dedicated GPU is ${this._labels.get(
           LabelType.Power,
           this._dbus.lastPowerState
@@ -109,6 +131,7 @@ export const gpuModeToggle = GObject.registerClass(
       powerItem.sensitive = false;
       powerItem.active = false;
 
+      // @ts-ignore
       this._gpuModeSection.addMenuItem(powerItem);
 
       const title = `${this._labels.get(
@@ -116,7 +139,9 @@ export const gpuModeToggle = GObject.registerClass(
         this._dbus.lastState
       )} (${this._labels.get(LabelType.Power, this._dbus.lastPowerState)})`;
 
+      // @ts-ignore
       if (this._labels.gsVersion >= 44) this.title = title;
+      // @ts-ignore
       else this.label = title;
 
       const icon = Resources.Icon.getByName(
@@ -129,10 +154,12 @@ export const gpuModeToggle = GObject.registerClass(
             : ''
         }`
       );
+      // @ts-ignore
       this.gicon = icon;
 
       this.addIndicator();
 
+      // @ts-ignore
       this.menu.setHeader(
         icon,
         `${this._labels.get(
@@ -169,6 +196,7 @@ export const gpuModeToggle = GObject.registerClass(
      * remove from panel
      */
     public disable(): void {
+      // @ts-ignore
       this.destroy();
 
       this._dbus = undefined;
