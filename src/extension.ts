@@ -1,6 +1,5 @@
-declare const imports: any;
-//const Main = imports.ui.main;
-// const { Gio } = imports.gi;
+// @ts-ignore: new import-scheme (GS >=45)
+import GLib from 'gi://GLib';
 // @ts-ignore: new import-scheme (GS >=45)
 import Gio from 'gi://Gio';
 // @ts-ignore: new import-scheme (GS >=45)
@@ -19,13 +18,37 @@ export default class SuperGfxExtension
   private gpuModeIndicator: any = null;
   private quickToggles: any = null;
   private systemMenu: any = null;
-  //private path = '.'; //imports.misc.extensionUtils.getCurrentExtension().path;
 
   /**
    * GJS enable() implementation - enables the extension (called by GS)
    * @returns {boolean} enable state
    */
   public enable(): boolean {
+    // new async loading since GS 45
+    if (Main.panel.statusArea.quickSettings._system)
+      return this.enableSystemMenu();
+    return this.enableSystemMenuQueued();
+  }
+
+  /**
+   * enables the systemMenue (lazy)
+   */
+  enableSystemMenuQueued(): boolean {
+    var success = false;
+    GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+      if (!Main.panel.statusArea.quickSettings._system)
+        return GLib.SOURCE_CONTINUE;
+
+      success = this.enableSystemMenu();
+      return GLib.SOURCE_REMOVE;
+    });
+    return success;
+  }
+
+  /**
+   * enables the system (indicator) menu
+   */
+  private enableSystemMenu(): boolean {
     Gio.Resource.load(
       super.path +
         '/resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource'
@@ -46,15 +69,6 @@ export default class SuperGfxExtension
 
     // must be populated in any case!
     this.gpuModeIndicator.quickSettingsItems.push(this.quickToggles);
-    this.enableSystemMenu();
-
-    return true;
-  }
-
-  /**
-   * enables the system (indicator) menu
-   */
-  private enableSystemMenu(): void {
     this.systemMenu._indicators.remove_child(this.systemMenu._system);
     this.systemMenu._indicators.add_child(this.gpuModeIndicator);
     this.systemMenu._indicators.add_child(this.systemMenu._system);
@@ -67,6 +81,8 @@ export default class SuperGfxExtension
         this.systemMenu._backgroundApps.quickSettingsItems[0]
       );
     }
+
+    return true;
   }
 
   /**

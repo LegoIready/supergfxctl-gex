@@ -1,8 +1,3 @@
-// declare const imports: any;
-// @ts-ignore: Me must be declared (even if unused) to allow external imports
-// const Me = imports.misc.extensionUtils.getCurrentExtension();
-
-// const { Gio } = imports.gi;
 // @ts-ignore: new import-scheme (GS >=45)
 import Gio from 'gi://Gio';
 

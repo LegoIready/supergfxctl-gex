@@ -1,13 +1,3 @@
-// declare const imports: any;
-// @ts-ignore: Me must be declared (even if unused) to allow external imports
-// const Me = imports.misc.extensionUtils.getCurrentExtension();
-
-/*
-const { GObject } = imports.gi;
-const { popupMenu: PopupMenu } = imports.ui;
-const { QuickMenuToggle, SystemIndicator } = imports.ui.quickSettings;
-*/
-
 // @ts-ignore: new import-scheme (GS >=45)
 import GObject from 'gi://GObject';
 // @ts-ignore: new import-scheme (GS >=45)
@@ -22,8 +12,6 @@ import * as Resources from '../helpers/resource_helpers';
 import { DBus } from './dbus';
 import { LabelHelper } from '../helpers/label_helper';
 import { LabelType } from '../types/label_type';
-
-// export const Title = 'supergfxctl';
 
 /**
  * indicator icon
@@ -41,6 +29,7 @@ export const GpuModeIndicator = GObject.registerClass(
  */
 export const GpuModeToggle = GObject.registerClass(
   class GpuModeToggle extends QuickMenuToggle {
+    private _title = 'SuperGFX';
     private _dbus?: DBus;
     private _labels?: LabelHelper;
     private _gpuModeIndicator: any = null;
@@ -139,9 +128,12 @@ export const GpuModeToggle = GObject.registerClass(
         this._dbus.lastState
       )} (${this._labels.get(LabelType.Power, this._dbus.lastPowerState)})`;
 
-      // @ts-ignore
-      if (this._labels.gsVersion >= 44) this.title = title;
-      // @ts-ignore
+      if (this._labels.gsVersion >= 44) {
+        // @ts-ignore
+        this.title = this._title;
+        // @ts-ignore
+        this.subtitle = title;
+      } // @ts-ignore
       else this.label = title;
 
       const icon = Resources.Icon.getByName(
@@ -159,14 +151,32 @@ export const GpuModeToggle = GObject.registerClass(
 
       this.addIndicator();
 
-      // @ts-ignore
-      this.menu.setHeader(
-        icon,
-        `${this._labels.get(
-          LabelType.GfxMenu,
-          this._dbus.lastState
-        )} (${this._labels.get(LabelType.Power, this._dbus.lastPowerState)})`
-      );
+      if (this._labels.gsVersion >= 44) {
+        // @ts-ignore
+        this.menu.setHeader(
+          icon,
+          this._title,
+          `Current status: ${this._labels.get(
+            LabelType.GfxMenu,
+            this._dbus.lastState
+          )} (dGPU: ${this._labels.get(
+            LabelType.Power,
+            this._dbus.lastPowerState
+          )})`
+        );
+      } else {
+        // @ts-ignore: no subtitle
+        this.menu.setHeader(
+          icon,
+          `Current status: ${this._labels.get(
+            LabelType.GfxMenu,
+            this._dbus.lastState
+          )} (dGPU: ${this._labels.get(
+            LabelType.Power,
+            this._dbus.lastPowerState
+          )})`
+        );
+      }
     }
 
     /**

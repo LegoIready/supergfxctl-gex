@@ -36,7 +36,7 @@ for file in target/*.js; do
 done
 
 ## iterating through defined subdirs
-for path in helpers modules types; do
+for path in helpers modules; do
   for file in target/${path}/*.js; do
     ## no longer supported since GS 45
     #sed -i \

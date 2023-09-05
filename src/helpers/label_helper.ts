@@ -1,8 +1,5 @@
-// declare const imports: any;
-// @ts-ignore: Me must be declared (even if unused) to allow external imports
-// const Me = imports.misc.extensionUtils.getCurrentExtension();
-
-import { VersionHelper, VersionNumber } from './version_helper';
+import { VersionHelper } from './version_helper';
+import { VersionNumber } from '../types/version_number';
 import { LabelType } from '../types/label_type';
 
 export class LabelHelper {
