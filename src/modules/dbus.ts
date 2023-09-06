@@ -18,8 +18,8 @@ export class DBus {
   private gpuModeToggle!: any; // caller DI instance(parent)
   private proxy!: any;
   private sgfxVendor = '';
-  private sgfxLastState = 6; // 6 is unknonwn (+1 if v5.1.1)
-  private sgfxPowerState = 3; // 3 is off
+  private sgfxLastState = 6; // 6 is unknonwn (+1 if >= v5.1.1)
+  private sgfxPowerState = 5; // 3 is unknonwn
   private sgfxSupportedGPUs: number[] = [];
 
   public connected = false;
@@ -29,112 +29,95 @@ export class DBus {
     this.proxy = new Gio.DBusProxy.makeProxyWrapper(
       Resources.File.DBus('org-supergfxctl-gfx-5', this.gpuModeToggle._exPath)
     )(Gio.DBus.system, 'org.supergfxctl.Daemon', '/org/supergfxctl/Gfx');
-
-    // initialize it
-    if ((this.connected = this.supportedMode) && this.initialize()) {
-      // bind QuickToggles (as a result)
-      try {
-        const lastState = this.lastState;
-        const lastPState = this.lastPowerState;
-        const lVar = `${this.labels.get(
-          LabelType.GfxMenu,
-          lastState
-        )} (${this.labels.get(LabelType.Power, lastPState)}})`;
-        const gpuIconName = `gpu-${
-          this.labels.get(LabelType.Gfx, lastState) +
-            this.labels.get(LabelType.PowerFileName, lastPState) ==
-          'active'
-            ? '-active'
-            : ''
-        }`;
-
-        if (this.labels.gsVersion >= 44) this.gpuModeToggle.title = lVar;
-        else this.gpuModeToggle.label = lVar;
-
-        this.gpuModeToggle.gicon = Resources.Icon.getByName(gpuIconName);
-        this.gpuModeToggle.menu.setHeader(
-          Resources.Icon.getByName(gpuIconName),
-          `${this.labels.get(LabelType.GfxMenu, lastState)} (${this.labels.get(
-            LabelType.Power,
-            lastPState
-          )})`
-        );
-      } catch (e) {
-        PanelHelper.notify(
-          'Could not establish connection to supergfxctl!',
-          'gpu-integrated-active',
-          '',
-          3
-        );
-
-        Log.error(
-          'Graphics Mode DBus initialization using supergfxctl failed after making the connection!',
-          e
-        );
-      }
-    }
   }
 
   /**
-   * initializes the DBus interfaces and signals (must be called first befora, usage!)
-   * @returns {boolean} success/error
+   * Default initializer
    */
-  public initialize(): boolean {
-    Log.info('initializing DBus interface...');
+  public async initialize(): Promise<void> {
+    Log.info('DBus: initializing interface...');
+
     try {
-      this.initLabels();
+      await this.initLabels();
+
       // adjustments if v5.1.1 or above
-      if (this.labels.v51) {
-        this.sgfxLastState = 7;
+      if (this.labels.v51) this.sgfxLastState = 7;
+
+      const sup = await this.proxy.SupportedAsync();
+      if (Array.isArray(sup) && Array.isArray(sup[0])) {
+        this.sgfxSupportedGPUs = sup[0].map((n) => parseInt(n) || 0);
+        this.connected = sup[0].length === this.sgfxSupportedGPUs.length;
       }
 
-      // calling public getter (without assignment to prefill privates)
-      this.vendor;
-      this.gfxMode;
-      this.gpuPower;
+      if (this.connected) {
+        // calling getters to get latest values
+        await this.vendor();
+        await this.gfxMode();
+        await this.gpuPower();
 
-      // connect signals (DBus)
-      this.connectSignals();
+        // connect signals (DBus)
+        this.connectNotifySignal();
+        this.connectPowerSignal();
+
+        try {
+          const lastState = this.lastState;
+          const lastPState = this.lastPowerState;
+          const lVar = `${this.labels.get(
+            LabelType.GfxMenu,
+            lastState
+          )} (${this.labels.get(LabelType.Power, lastPState)}})`;
+          const gpuIconName = `gpu-${
+            this.labels.get(LabelType.Gfx, lastState) +
+              this.labels.get(LabelType.PowerFileName, lastPState) ==
+            'active'
+              ? '-active'
+              : ''
+          }`;
+
+          if (this.labels.gsVersion >= 44) this.gpuModeToggle.title = lVar;
+          else this.gpuModeToggle.label = lVar;
+
+          this.gpuModeToggle.gicon = Resources.Icon.getByName(gpuIconName);
+          this.gpuModeToggle.menu.setHeader(
+            Resources.Icon.getByName(gpuIconName),
+            `${this.labels.get(
+              LabelType.GfxMenu,
+              lastState
+            )} (${this.labels.get(LabelType.Power, lastPState)})`
+          );
+        } catch {
+          PanelHelper.notify(
+            'DBus: Could not establish connection to supergfxctl!',
+            'gpu-integrated-active',
+            '',
+            3
+          );
+
+          Log.error(
+            'DBus: initializing interface: failed after making the connection!'
+          );
+        }
+        Log.info('DBus: initializing interface: completed.');
+      }
     } catch {
-      Log.error('initializing DBus failed!');
-      return false;
+      Log.error('DBus: initializing interface: aborted!');
     }
-    Log.info('initialized DBus interface.');
-    return true;
-  }
-
-  private connectSignals(): void {
-    this.connectNotifySignal();
-    this.connectPowerSignal();
-  }
-
-  /**
-   * Gets and checks list of supported modes
-   * @returns {boolean} yes/no
-   */
-  private get supportedMode(): boolean {
-    const supp = this.proxy.SupportedSync();
-    if (Array.isArray(supp) && Array.isArray(supp[0])) {
-      this.sgfxSupportedGPUs = supp[0].map((n) => parseInt(n) || 0);
-      return supp[0].length === this.sgfxSupportedGPUs.length;
-    }
-
-    Log.warn('Graphics Mode DBus: get current mode failed!');
-    return false;
   }
 
   /**
    * initializes the labels (needed for version compatibility)
    */
-  public initLabels(): void {
+  public async initLabels(): Promise<void> {
+    Log.info('DBus: initializing labels...');
     try {
       // instanciate with a version, instead of a VersionHelper instance
       this.labels = new LabelHelper(
-        this.proxy.VersionSync().toString().split('.') as VersionNumber
+        (await this.proxy.VersionAsync()).toString().split('.') as VersionNumber
       );
-    } catch (e) {
-      Log.error('Graphics Mode DBus: get current version failed!', e);
+    } catch {
+      Log.error('DBus: initializing labels: get current version failed!');
     }
+    Log.info('DBus: initializing labels: done.');
   }
 
   /**
@@ -144,10 +127,9 @@ export class DBus {
     try {
       this.proxy.connectSignal(
         'NotifyAction',
-        // @ts-ignore
-        (proxy: any = null, name: string, value: number) => {
+        (_proxy: any = null, _name: string, value: number) => {
           let newMode = parseInt(this.proxy.ModeSync());
-          let details = `Graphics Mode has changed.`;
+          let details = `has changed.`;
           let icon = 'gpu-integrated-active';
           let switchable = true;
 
@@ -157,13 +139,10 @@ export class DBus {
               switchable = false;
               break;
             case 'none':
-              details = `Graphics Mode changed to ${this.labels.get(
-                LabelType.Gfx,
-                newMode
-              )}`;
+              details = `changed to ${this.labels.get(LabelType.Gfx, newMode)}`;
               break;
             default:
-              details = `Graphics Mode changed. Please save your work and ${this.labels.get(
+              details = `changed. Please save your work and ${this.labels.get(
                 LabelType.UserAction,
                 value
               )} to apply the changes.`;
@@ -182,10 +161,9 @@ export class DBus {
           );
         }
       );
-    } catch (error) {
+    } catch {
       Log.error(
-        `Error connecting Signal, no live updates of GPU modes!`,
-        error
+        `DBus: connecting signal: Error, no live updates of GPU modes!`
       );
     }
   }
@@ -197,8 +175,7 @@ export class DBus {
     try {
       this.proxy.connectSignal(
         'NotifyGfxStatus',
-        // @ts-ignore
-        (proxy: any = null, name: string, value: number[]) => {
+        (_proxy: any = null, _name: string, value: number[]) => {
           if (this.sgfxPowerState !== value[0]) {
             this.sgfxPowerState = value[0];
 
@@ -214,8 +191,8 @@ export class DBus {
                     'reboot'
                   );
                 else if (this.sgfxLastState !== mode) this.sgfxLastState = mode;
-              } catch (e) {
-                Log.error('Graphics Mode DBus getting mode failed!', e);
+              } catch {
+                Log.error('DBus: getting mode: failed!');
               }
             }
             this.gpuModeToggle.refresh();
@@ -224,7 +201,7 @@ export class DBus {
       );
     } catch (error) {
       Log.error(
-        `Error connecting Signal, no live updates of GPU modes!`,
+        `DBus: connecting signal: Error, no live updates of power modes!`,
         error
       );
     }
@@ -234,11 +211,11 @@ export class DBus {
    * get Vendor from DBus
    * @returns {string} the current gfx-vendor using DBus
    */
-  public get vendor(): string {
+  public async vendor(): Promise<string> {
     try {
-      return (this.sgfxVendor = this.proxy.VendorSync());
-    } catch (e) {
-      Log.error('Graphics Mode DBus: get current vendor failed!', e);
+      this.sgfxVendor = await this.proxy.VendorAsync();
+    } catch {
+      Log.error('DBus: get current vendor: failed!');
     }
     return this.sgfxVendor;
   }
@@ -247,40 +224,36 @@ export class DBus {
    * get GfxMode from DBus
    * @returns {number} the gfx-mode using DBus
    */
-  public get gfxMode(): number {
+  public async gfxMode(mode: number = -1): Promise<number> {
     try {
-      return (this.sgfxLastState = parseInt(this.proxy.ModeSync()));
-    } catch (e) {
-      Log.error('Graphics Mode DBus: get current mode failed!', e);
+      if (mode > 0) {
+        try {
+          await this.proxy.SetModeAsync(mode);
+        } catch (e: any) {
+          Log.error('DBus: switching mode: failed!');
+          PanelHelper.notify(e.toString(), 'gif/fire.gif');
+        }
+      }
+      this.sgfxLastState = parseInt(await this.proxy.ModeAsync());
+    } catch {
+      Log.error('DBus: get current mode: failed!');
     }
     return this.sgfxLastState;
-  }
-
-  /**
-   * set the desired gfx-mode
-   * @param {number} mode gfx-mode to set (id)
-   */
-  public set gfxMode(mode: number) {
-    try {
-      this.proxy.SetModeSync(mode);
-    } catch (e: any) {
-      Log.error('Graphics Mode DBus switching failed!', e);
-      PanelHelper.notify(e.toString(), 'gif/fire.gif');
-    }
   }
 
   /**
    * get current PowerMode from DBus
    * @returns {number} last gpu-power-state using DBus
    */
-  public get gpuPower(): number {
+  public async gpuPower(): Promise<number> {
     try {
-      this.sgfxPowerState = parseInt(this.proxy.PowerSync().toString().trim());
-    } catch (e) {
-      Log.error('Graphics Mode DBus getting power mode failed!', e);
-      this.sgfxPowerState = 3;
+      this.sgfxPowerState = parseInt(
+        (await this.proxy.PowerAsync()).toString().trim()
+      );
+    } catch {
+      Log.error('DBus: getting power mode: failed!');
+      this.sgfxPowerState = 5;
     }
-
     return this.sgfxPowerState;
   }
 
@@ -305,7 +278,7 @@ export class DBus {
    * @returns {number} the last power-state
    */
   public get lastPowerState(): number {
-    return this.connected ? this.sgfxPowerState : 3;
+    return this.connected ? this.sgfxPowerState : 5;
   }
 
   /**

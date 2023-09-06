@@ -3,7 +3,7 @@ import { VersionNumber } from '../types/version_number';
 import { LabelType } from '../types/label_type';
 
 export class LabelHelper {
-  private _gfxLabels: string[] = [
+  private _gfxLabels = [
     'hybrid',
     'integrated',
     'vfio',
@@ -11,7 +11,7 @@ export class LabelHelper {
     'asusmuxdiscreet',
     'none',
   ];
-  private _gfxLabelsMenu: string[] = [
+  private _gfxLabelsMenu = [
     'Hybrid',
     'Integrated',
     'VFIO',
@@ -19,7 +19,7 @@ export class LabelHelper {
     'MUX / dGPU',
     'None',
   ];
-  private _powerLabel: string[] = [
+  private _powerLabel = [
     'active',
     'suspended',
     'off',
@@ -27,15 +27,15 @@ export class LabelHelper {
     'active',
     'unknown',
   ];
-  private _powerLabelFilename: string[] = [
+  private _powerLabelFilename = [
     'active',
     'suspended',
     'off',
     'off',
     'active',
-    'active',
+    'gpu-integrated-active',
   ];
-  private _userAction: string[] = [
+  private _userAction = [
     'logout',
     'reboot',
     'integrated',

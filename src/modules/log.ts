@@ -20,7 +20,7 @@ export function raw(text: string, prefix: string = '', obj: any = null): void {
  * @param {any} obj an object to dump (optional)
  */
 export function info(text: string, obj: any = null) {
-  raw(text, '[INFO]', obj);
+  raw(text, '[INFO] ', obj);
 }
 
 /**
@@ -39,7 +39,7 @@ export function error(text: string, e: any = null) {
  * @param {any} obj an object to dump (optional)
  */
 export function warn(text: string, obj: any = null) {
-  raw(text, '[WARN]', obj);
+  raw(text, '[WARN] ', obj);
 }
 
 /**

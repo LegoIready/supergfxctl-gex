@@ -1,7 +1,3 @@
-// declare const imports: any;
-
-// needed to acquire gnome-shell version
-//const Config = imports.misc.config;
 //@ts-ignore
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 const [major] = Config.PACKAGE_VERSION.split('.').map((s: string) => Number(s));
@@ -47,7 +43,7 @@ export class VersionHelper {
 
   /**
    * compares two version numbers
-   * @param {VersionNumber} VerA Version to compare
+   * @param {VersionNumber} verA Version to compare
    * @param {VersionNumber} verB Version to compare against
    * @returns {number} 0 -> equals | -1 -> lower | 1 -> bigger
    */

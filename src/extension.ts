@@ -15,9 +15,9 @@ export default class SuperGfxExtension
   extends Extension
   implements IEnableableModule
 {
-  private gpuModeIndicator: any = null;
-  private quickToggles: any = null;
-  private systemMenu: any = null;
+  private gpuModeIndicator?: any = null;
+  private quickToggles?: any = null;
+  private systemMenu?: any = null;
 
   /**
    * GJS enable() implementation - enables the extension (called by GS)
