@@ -35,7 +35,7 @@ export class DBus {
    * Default initializer
    */
   public async initialize(): Promise<void> {
-    Log.info('DBus: initializing interface...');
+    // Log.info('DBus: initializing interface...');
 
     try {
       await this.initLabels();
@@ -97,7 +97,7 @@ export class DBus {
             'DBus: initializing interface: failed after making the connection!'
           );
         }
-        Log.info('DBus: initializing interface: completed.');
+        // Log.info('DBus: initializing interface: completed.');
       }
     } catch {
       Log.error('DBus: initializing interface: aborted!');
@@ -108,7 +108,7 @@ export class DBus {
    * initializes the labels (needed for version compatibility)
    */
   public async initLabels(): Promise<void> {
-    Log.info('DBus: initializing labels...');
+    // Log.info('DBus: initializing labels...');
     try {
       // instanciate with a version, instead of a VersionHelper instance
       this.labels = new LabelHelper(
@@ -117,7 +117,7 @@ export class DBus {
     } catch {
       Log.error('DBus: initializing labels: get current version failed!');
     }
-    Log.info('DBus: initializing labels: done.');
+    // Log.info('DBus: initializing labels: done.');
   }
 
   /**
@@ -226,7 +226,7 @@ export class DBus {
    */
   public async gfxMode(mode: number = -1): Promise<number> {
     try {
-      if (mode > 0) {
+      if (mode >= 0) {
         try {
           await this.proxy.SetModeAsync(mode);
         } catch (e: any) {
@@ -262,7 +262,19 @@ export class DBus {
    * @returns {number[]} supported gpu-id list, using DBus
    */
   public get supported(): number[] {
-    return this.connected ? this.sgfxSupportedGPUs : [];
+    if (this.connected) {
+      // check if we're on MUX with no other option
+      if (
+        this.sgfxSupportedGPUs.length === 1 &&
+        ((this.labelHelper.v50 && this.sgfxSupportedGPUs[0] === 4) ||
+          (this.labelHelper.v51 && this.sgfxSupportedGPUs[0] === 5))
+      ) {
+        // (in that case we need to append Hybrid(0))
+        return [0].concat(this.sgfxSupportedGPUs);
+      }
+      return this.sgfxSupportedGPUs;
+    }
+    return [];
   }
 
   /**

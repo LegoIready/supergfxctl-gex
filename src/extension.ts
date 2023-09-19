@@ -64,7 +64,8 @@ export default class SuperGfxExtension
     this.gpuModeIndicator = new Panel.GpuModeIndicator();
     this.quickToggles = new Panel.GpuModeToggle(
       this.gpuModeIndicator,
-      super.path
+      super.path,
+      this
     );
 
     // must be populated in any case!

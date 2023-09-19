@@ -7,6 +7,8 @@ import {
   SystemIndicator,
   // @ts-ignore: new import-scheme (GS >=45)
 } from 'resource:///org/gnome/shell/ui/quickSettings.js';
+// @ts-ignore: new import-scheme (GS >=45)
+import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import * as Log from './log';
 import * as Resources from '../helpers/resource_helpers';
@@ -30,6 +32,7 @@ export const GpuModeIndicator = GObject.registerClass(
  */
 export const GpuModeToggle = GObject.registerClass(
   class GpuModeToggle extends QuickMenuToggle {
+    private _instance?: Extension;
     private _title = 'Graphics';
     private _dbus?: DBus;
     private _labels?: LabelHelper;
@@ -40,8 +43,13 @@ export const GpuModeToggle = GObject.registerClass(
     // implicit read inside DBus->File(.., path)
     _exPath!: string;
 
-    constructor(gpuModeIndicator: any, exPath: string = '') {
+    constructor(
+      gpuModeIndicator: any,
+      exPath: string = '',
+      instance: Extension
+    ) {
       super();
+      this._instance = instance;
       this._exPath = exPath;
 
       // set indicator (for DI)
@@ -63,13 +71,15 @@ export const GpuModeToggle = GObject.registerClass(
       this._dbus
         .initialize()
         .then(() => {
-          this._labels = this._dbus?.labelHelper;
           this._gpuModeIndicator._indicator.visible = true;
         })
         .catch((e: any) => {
           Log.error('Panel: Initilization: error!', e);
         })
-        .finally(() => this.refresh());
+        .finally(() => {
+          this._labels = this._dbus?.labelHelper;
+          this.refresh();
+        });
     }
 
     /**
@@ -78,14 +88,7 @@ export const GpuModeToggle = GObject.registerClass(
     public refresh(): void {
       // avoid race-condition on signal change during init
       if (this._dbus === undefined || this._labels === undefined) {
-        // defaults if unintialized
-        const item = new PopupMenu.PopupImageMenuItem(
-          'ERROR',
-          Resources.Icon.getByName('reboot')
-        );
-        this._gpuModeItems.set(0, item);
-        this._gpuModeSection.addMenuItem(item);
-
+        this._instance.disable(); // shuts the extension down
         return;
       }
 
@@ -104,6 +107,7 @@ export const GpuModeToggle = GObject.registerClass(
                 `gpu-${this._labels.get(LabelType.Gfx, element)}`
               )
             );
+            // bind click event on mode (switch)
             item.connect('activate', () => {
               if (this._dbus !== undefined) this._dbus.gfxMode(element);
             });

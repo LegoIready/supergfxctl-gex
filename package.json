@@ -8,6 +8,7 @@
     "typescript": "^5.2.2"
   },
   "devDependencies": {
+    "@gi-types/shell": "^0.1.6",
     "typedoc": "^0.25.0"
   },
   "scripts": {
@@ -39,9 +40,11 @@
     "typescript"
   ],
   "author": "Marco Laux",
-  "contributes": {
-    "name": "Armas Spann"
-  },
+  "contributors": [
+    {
+      "name": "Armas Spann"
+    }
+  ],
   "license": "MPL-2",
   "bugs": {
     "url": "https://gitlab.com/asus-linux/supergfxctl-gex/issues"
