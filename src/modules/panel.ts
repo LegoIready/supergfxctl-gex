@@ -43,14 +43,10 @@ export const GpuModeToggle = GObject.registerClass(
     // implicit read inside DBus->File(.., path)
     _exPath!: string;
 
-    constructor(
-      gpuModeIndicator: any,
-      exPath: string = '',
-      instance: Extension
-    ) {
+    constructor(gpuModeIndicator: any, instance: Extension) {
       super();
       this._instance = instance;
-      this._exPath = exPath;
+      this._exPath = this._instance.path ?? '';
 
       // set indicator (for DI)
       this._gpuModeIndicator = gpuModeIndicator;

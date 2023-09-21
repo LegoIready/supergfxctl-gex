@@ -4,14 +4,23 @@
  * @param {string} prefix a variable prefix like '[TEST]' (optional)
  * @param {any} obj an object to dump (optional)
  */
-export function raw(text: string, prefix: string = '', obj: any = null): void {
-  if (obj !== null) {
-    console.log(
-      `supergfxctl-gex: ${prefix} ${text}\nobj:\n${JSON.stringify(obj)}`
-    );
-  } else {
-    console.log(`supergfxctl-gex: ${prefix} ${text}`);
-  }
+export function parseLog(
+  text: string,
+  prefix: string = '',
+  obj: any = null
+): string {
+  if (obj !== null)
+    return `supergfxctl-gex: ${prefix}${text}\nobj:\n${JSON.stringify(obj)}`;
+  return `supergfxctl-gex: ${prefix}${text}`;
+}
+
+/**
+ * logs a message without loglevel
+ * @param {string} text log message
+ * @param {any} obj an object to dump (optional)
+ */
+export function raw(text: string, obj: any = null) {
+  console.log(parseLog(text, obj));
 }
 
 /**
@@ -20,7 +29,7 @@ export function raw(text: string, prefix: string = '', obj: any = null): void {
  * @param {any} obj an object to dump (optional)
  */
 export function info(text: string, obj: any = null) {
-  raw(text, '[INFO] ', obj);
+  console.info(parseLog(text, '[INFO] ', obj));
 }
 
 /**
@@ -29,8 +38,7 @@ export function info(text: string, obj: any = null) {
  * @param {any} e exception object
  */
 export function error(text: string, e: any = null) {
-  //logError(e, `supergfxctl-gex: ${text}`);
-  raw(text, '[ERROR]', e);
+  console.error(parseLog(text, '[ERROR] ', e));
 }
 
 /**
@@ -39,7 +47,7 @@ export function error(text: string, e: any = null) {
  * @param {any} obj an object to dump (optional)
  */
 export function warn(text: string, obj: any = null) {
-  raw(text, '[WARN] ', obj);
+  console.warn(parseLog(text, '[WARN] ', obj));
 }
 
 /**
@@ -48,5 +56,5 @@ export function warn(text: string, obj: any = null) {
  * @param {any} obj an object to dump (optional)
  */
 export function debug(text: string, obj: any = null) {
-  raw(text, '[DEBUG]', obj);
+  console.debug(parseLog(text, '[DEBUG] ', obj));
 }

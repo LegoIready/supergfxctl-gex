@@ -18,6 +18,7 @@ export default class SuperGfxExtension
   private gpuModeIndicator?: any = null;
   private quickToggles?: any = null;
   private systemMenu?: any = null;
+  private glSourceId?: number | null = null;
 
   /**
    * GJS enable() implementation - enables the extension (called by GS)
@@ -25,7 +26,7 @@ export default class SuperGfxExtension
    */
   public enable(): boolean {
     // new async loading since GS 45
-    if (Main.panel.statusArea.quickSettings._system)
+    if (Main.panel.statusArea.quickSettings._system && this.glSourceId !== null)
       return this.enableSystemMenu();
     return this.enableSystemMenuQueued();
   }
@@ -33,13 +34,14 @@ export default class SuperGfxExtension
   /**
    * enables the systemMenue (lazy)
    */
-  enableSystemMenuQueued(): boolean {
+  private enableSystemMenuQueued(): boolean {
     var success = false;
-    GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+    this.glSourceId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
       if (!Main.panel.statusArea.quickSettings._system)
         return GLib.SOURCE_CONTINUE;
 
       success = this.enableSystemMenu();
+      this.glSourceId = null;
       return GLib.SOURCE_REMOVE;
     });
     return success;
@@ -50,38 +52,34 @@ export default class SuperGfxExtension
    */
   private enableSystemMenu(): boolean {
     Gio.Resource.load(
-      super.path +
+      // @ts-ignore: this.path (was super.path)
+      this.path +
         '/resources/org.gnome.Shell.Extensions.supergfxctl-gex.gresource'
     )._register();
 
     this.systemMenu = Main.panel.statusArea.quickSettings;
-
-    if (typeof this.systemMenu == 'undefined') {
-      Log.raw('init', 'system menu is not defined');
+    if (this.systemMenu === undefined || this.systemMenu === null) {
+      Log.raw('init: system menu is not defined');
       return false;
     }
 
     this.gpuModeIndicator = new Panel.GpuModeIndicator();
-    this.quickToggles = new Panel.GpuModeToggle(
-      this.gpuModeIndicator,
-      super.path,
-      this
-    );
+    this.quickToggles = new Panel.GpuModeToggle(this.gpuModeIndicator, this);
 
     // must be populated in any case!
     this.gpuModeIndicator.quickSettingsItems.push(this.quickToggles);
-    this.systemMenu._indicators.remove_child(this.systemMenu._system);
-    this.systemMenu._indicators.add_child(this.gpuModeIndicator);
-    this.systemMenu._indicators.add_child(this.systemMenu._system);
+    Main.panel.statusArea.quickSettings.addExternalIndicator(
+      this.gpuModeIndicator
+    );
 
     // insert above Background-Processes
-    this.systemMenu._addItems(this.gpuModeIndicator.quickSettingsItems);
-    for (const item of this.gpuModeIndicator.quickSettingsItems) {
-      this.systemMenu.menu._grid.set_child_below_sibling(
-        item,
-        this.systemMenu._backgroundApps.quickSettingsItems[0]
-      );
-    }
+    if (this.systemMenu?._backgroundApps?.quickSettingsItems?.at(-1))
+      for (const item of this.gpuModeIndicator.quickSettingsItems) {
+        this.systemMenu.menu._grid.set_child_below_sibling(
+          item,
+          this.systemMenu._backgroundApps.quickSettingsItems[0]
+        );
+      }
 
     return true;
   }
@@ -94,13 +92,11 @@ export default class SuperGfxExtension
     this.gpuModeIndicator?.destroy();
     this.quickToggles = null;
     this.gpuModeIndicator = null;
-  }
-}
 
-/**
- * main initiator, called by GS (extension)
- * @returns Extension instance (myself)
- */
-export function init(): Extension {
-  return new SuperGfxExtension();
+    // removes GLib source if available
+    if (this.glSourceId) {
+      GLib.Source.remove(this.glSourceId);
+      this.glSourceId = null;
+    }
+  }
 }

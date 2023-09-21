@@ -1,4 +1,3 @@
-declare const imports: any; // non-ESM module (ByteArray in this case)
 // @ts-ignore: new import-scheme (GS >=45)
 import Gio from 'gi://Gio';
 // @ts-ignore: new import-scheme (GS >=45)
@@ -16,11 +15,13 @@ export class File {
    * @returns {string|undefined} file content
    */
   public static DBus(name: string, path: string = ''): string | undefined {
+    // @ts-ignore: https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder
+    const decoder = new TextDecoder();
     const file = `${path}/resources/dbus/${name}.xml`;
     try {
       const [ok, bytes] = GLib.file_get_contents(file);
       if (!ok) Log.warn(`Couldn't read contents of "${file}"`);
-      return ok ? imports.byteArray.toString(bytes) : undefined;
+      return ok ? decoder.decode(bytes) : undefined;
     } catch (e) {
       Log.error(`Failed to load "${file}"`, e);
     }
