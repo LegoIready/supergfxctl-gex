@@ -2,20 +2,9 @@
 
 ## first level of iteration (src directory)
 for file in target/*.js; do
-  sed -i \
-    -e 's#export function#function#g' \
-    -e 's#export var#var#g' \
-    -e 's#export const#var#g' \
-    -e 's#Object.defineProperty(exports, "__esModule", { value: true });#var exports = {};#g' \
-    $file
-  sed -i -E 's/export class (\w+)/var \1 = class \1/g' $file
-  sed -i -E "s/import \* as (\w+) from '.\/modules\/(\w+)'/const \1 = Me.imports.modules.\2/g" $file
-  sed -i -E "s/import \* as (\w+) from '.\/helpers\/(\w+)'/const \1 = Me.imports.helpers.\2/g" $file
-  sed -i -E "s/import \* as (\w+) from '.\/(\w+)'/const \1 = Me.imports.\2/g" $file
-  sed -i -E "s/from '.\/modules\/(\w+)'/= Me.imports.modules.\1/g" $file
-  sed -i -E "s/from '.\/helpers\/(\w+)'/= Me.imports.helpers.\1/g" $file
-  sed -i -E "s/from '.\/(\w+)'/= Me.imports.\1/g" $file
-  sed -i -E "s/import \{/const \{/g" $file
+  sed -i -E "s/^export/\nexport/g" $file
+  sed -i -E "s/('\..*)(';)/\1.js\2/" $file
+  sed -i '/\/types\//d' $file
   sed -i -E "s/^var /\nvar /g" $file
   for t in get set switch while for try; do
     sed -i -E "s/^([\ ]{0,32})${t} /\n\1${t} /g" $file
@@ -29,18 +18,9 @@ done
 ## iterating through defined subdirs
 for path in helpers modules; do
   for file in target/${path}/*.js; do
-    sed -i \
-      -e 's#export function#function#g' \
-      -e 's#export var#var#g' \
-      -e 's#export const#var#g' \
-      -e 's#Object.defineProperty(exports, "__esModule", { value: true });#var exports = {};#g' \
-      $file
-    sed -i -E 's/export class (\w+)/var \1 = class \1/g' $file
-    sed -i -E "s/import \* as (\w+) from '.\/(\w+)'/const \1 = Me.imports.${path}.\2/g" $file
-    sed -i -E "s/import \* as (\w+) from '..\/(\w+)\/(\w+)'/const \1 = Me.imports.\2.\3/g" $file
-    sed -i -E "s/from '.\/(\w+)'/= Me.imports.${path}.\1/g" $file
-    sed -i -E "s/from '..\/(\w+)\/(\w+)'/= Me.imports.\1.\2/g" $file
-    sed -i -E "s/import \{/const \{/g" $file
+    sed -i -E "s/^export/\nexport/g" $file
+    sed -i -E "s/('\..*)(';)/\1.js\2/" $file
+    sed -i '/\/types\//d' $file
     sed -i -E "s/^var /\nvar /g" $file
     for t in get set switch while for try; do
       sed -i -E "s/^([\ ]{0,32})${t} /\n\1${t} /g" $file

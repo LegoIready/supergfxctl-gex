@@ -1,19 +1,16 @@
-declare const imports: any;
-// @ts-ignore: Me must be declared (even if unused) to allow external imports
-const Me = imports.misc.extensionUtils.getCurrentExtension();
+// @ts-ignore: new import-scheme (GS >=45)
+import Gio from 'gi://Gio';
 
-import { VersionHelper, VersionNumber } from './version_helper';
-
-export enum LabelType {
-  Gfx,
-  GfxMenu,
-  Power,
-  PowerFileName,
-  UserAction,
-}
+import * as Log from '../modules/log';
+import { VersionHelper } from './version_helper';
+import { VersionNumber } from '../types/version_number';
+import { LabelType } from '../types/label_type';
+import { ActionType } from '../types/action_type';
+import { IconType } from '../types/icon_type';
+import { Icon } from './resource_helpers';
 
 export class LabelHelper {
-  private _gfxLabels: string[] = [
+  private _gfxLabels = [
     'hybrid',
     'integrated',
     'vfio',
@@ -21,7 +18,7 @@ export class LabelHelper {
     'asusmuxdiscreet',
     'none',
   ];
-  private _gfxLabelsMenu: string[] = [
+  private _gfxLabelsMenu = [
     'Hybrid',
     'Integrated',
     'VFIO',
@@ -29,7 +26,7 @@ export class LabelHelper {
     'MUX / dGPU',
     'None',
   ];
-  private _powerLabel: string[] = [
+  private _powerLabel = [
     'active',
     'suspended',
     'off',
@@ -37,20 +34,20 @@ export class LabelHelper {
     'active',
     'unknown',
   ];
-  private _powerLabelFilename: string[] = [
+  private _powerLabelFilename = [
     'active',
     'suspended',
     'off',
     'off',
     'active',
-    'active',
+    'gpu-integrated-active',
   ];
-  private _userAction: string[] = [
-    'logout',
-    'reboot',
-    'integrated',
-    'asusgpumuxdisable',
-    'none',
+  private _userActions = [
+    ActionType.Logout,
+    ActionType.Reboot,
+    ActionType.Integrated,
+    ActionType.AsusMuxDisable,
+    ActionType.None,
   ];
   private vHelper!: VersionHelper;
 
@@ -59,6 +56,7 @@ export class LabelHelper {
    * @param {VersionHelper | VersionNumber} vInstatce  VersionHelper OR VersionNumber instance
    */
   constructor(vInstatce: VersionHelper | VersionNumber) {
+    Log.raw('initializing...');
     if (vInstatce instanceof VersionHelper) this.vHelper = vInstatce;
     else this.vHelper = new VersionHelper(vInstatce);
   }
@@ -80,7 +78,7 @@ export class LabelHelper {
       !(type === LabelType.Gfx || type === LabelType.GfxMenu) ||
       !this.vHelper.isBetween(
         this.vHelper.currentVersion,
-        this.vHelper.allowedSgfxVersions
+        this.vHelper.sgfxVersionRange
       )
     ) {
       return []; // unsupported
@@ -91,14 +89,14 @@ export class LabelHelper {
         return this._gfxLabels
           .slice(0, 2) // first 2 items
           .concat(
-            this.v50 ? [] : this.v51 ? ['nvidianomodeset'] : [], // addition (at pos: 3)
+            this.v50 ? [] : this.v51 || this.v52 ? ['nvidianomodeset'] : [], // addition (at pos: 3)
             this._gfxLabels.slice(-4) // concatiate the rest
           );
       case LabelType.GfxMenu:
         return this._gfxLabelsMenu
           .slice(0, 2)
           .concat(
-            this.v50 ? [] : this.v51 ? ['Nvidia (no modeset)'] : [],
+            this.v50 ? [] : this.v51 || this.v52 ? ['Nvidia (no modeset)'] : [],
             this._gfxLabelsMenu.slice(-4)
           );
       default:
@@ -107,14 +105,14 @@ export class LabelHelper {
   }
 
   /**
-   * @returns {string[]} list of user actions depending on the actual supergfxctl version
+   * @returns {ActionType[]} list of user actions depending on the actual supergfxctl version
    */
-  public get userActions(): string[] {
-    return this._userAction
+  public get userActions(): ActionType[] {
+    return this._userActions
       .slice(0, 1) // first item
       .concat(
-        this.v50 ? [] : this.v51 ? ['reboot'] : [], // addition (at pos: 2)
-        this._userAction.slice(-3) // concatiate the rest
+        this.v50 ? [] : this.v51 || this.v52 ? [ActionType.Reboot] : [], // addition (at pos: 2)
+        this._userActions.slice(-3) // concatiate the rest
       );
   }
 
@@ -133,11 +131,93 @@ export class LabelHelper {
         return this._powerLabel[idx];
       case LabelType.PowerFileName:
         return this._powerLabelFilename[idx];
-      case LabelType.UserAction:
-        return this.userActions[idx];
       default:
         return '';
     }
+  }
+
+  /**
+   * Get defined Action
+   * @param {number} idx index (number)
+   * @returns {ActionType | undefined} undefined string if not found or invalid type
+   */
+  public getAction(idx: number): ActionType | undefined {
+    return this.userActions[idx] ?? undefined;
+  }
+
+  /**
+   * @param {IconType} iconType defines the prefix
+   * @param {LabelType} type to aquire from
+   * @param {number} lastState LastState index (number)
+   * @param {LabelType | undefined} powerType PowerType if any
+   * @param {number | undefined} lastPowerState LastState index (number)
+   * @returns {Gio.Icon | undefined} undefined string if not found or invalid type
+   */
+  public getIcon(
+    iconType: IconType,
+    type: LabelType,
+    lastState: number,
+    powerType: LabelType | undefined = undefined,
+    lastPowerState: number | undefined = undefined
+  ): Gio.Icon {
+    let label = this.get(type, lastState);
+    switch (iconType) {
+      case IconType.GPU:
+        label = 'gpu-' + label;
+        break;
+      case IconType.dGPU:
+        label = 'dgpu-' + label;
+        break;
+    }
+    if (powerType !== undefined && lastPowerState !== undefined) {
+      let powerLabel = this.get(powerType, lastPowerState);
+      if (powerLabel === 'active') label += '-active';
+    }
+    return Icon.getByName(label + '-symbolic'); // we're just using symbolic-icons
+  }
+
+  /**
+   * @param {LabelType} type to aquire from
+   * @param {number} lastState LastState index (number)
+   * @param {LabelType | undefined} powerType PowerType if any
+   * @param {number | undefined} lastPowerState LastState index (number)
+   * @returns {Gio.Icon | undefined} undefined string if not found or invalid type
+   */
+  public getGpuIcon(
+    type: LabelType,
+    lastState: number,
+    powerType: LabelType | undefined = undefined,
+    lastPowerState: number | undefined = undefined
+  ): Gio.Icon {
+    return this.getIcon(
+      IconType.GPU,
+      type,
+      lastState,
+      powerType,
+      lastPowerState
+    );
+  }
+
+  /**
+   * @param {LabelType} type to aquire from
+   * @param {number} lastState LastState index (number)
+   * @param {LabelType | undefined} powerType PowerType if any
+   * @param {number | undefined} lastPowerState LastState index (number)
+   * @returns {Gio.Icon | undefined} undefined string if not found or invalid type
+   */
+  public getDGpuIcon(
+    type: LabelType,
+    lastState: number,
+    powerType: LabelType | undefined = undefined,
+    lastPowerState: number | undefined = undefined
+  ): Gio.Icon {
+    return this.getIcon(
+      IconType.dGPU,
+      type,
+      lastState,
+      powerType,
+      lastPowerState
+    );
   }
 
   /**
@@ -147,21 +227,26 @@ export class LabelHelper {
    * @param {string} comp string to compare with
    * @returns {boolean} true if match
    */
-  public is(type: LabelType, idx: number, comp: string): boolean {
+  public is(type: LabelType, idx: number, comp: string | ActionType): boolean {
+    if (LabelType.UserAction) this.getAction(idx) === <ActionType>comp;
     return this.get(type, idx) === comp;
   }
 
-  // supported versions
-  public get v50(): boolean {
+  private isVersion(major: number = 5, minor: number = 0): boolean {
     return this.vHelper.isBetween(this.vHelper.currentVersion, [
-      [5, 0, 0],
-      [5, 0, 9999],
+      [major, minor, 0],
+      [major, minor, 9999],
     ]);
   }
+
+  // supported versions (TODO: this should be generalized)
+  public get v50() {
+    return this.isVersion(5, 0);
+  }
   public get v51(): boolean {
-    return this.vHelper.isBetween(this.vHelper.currentVersion, [
-      [5, 1, 0],
-      [5, 1, 9999],
-    ]);
+    return this.isVersion(5, 1);
+  }
+  public get v52(): boolean {
+    return this.isVersion(5, 2);
   }
 }

@@ -1,17 +1,14 @@
-declare const imports: any;
-
-// needed to acquire gnome-shell version
-const Config = imports.misc.config;
+//@ts-ignore
+import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 const [major] = Config.PACKAGE_VERSION.split('.').map((s: string) => Number(s));
 
-// VersionNumber type
-export declare type VersionNumber = [number, number, number];
+import { VersionNumber } from '../types/version_number';
 
 export class VersionHelper {
   private curVersion!: VersionNumber;
-  public allowedSgfxVersions: VersionNumber[] = [
-    [5, 0, 0], // min version: 5.0.0
-    [5, 1, 9999], // max version <5.2.0
+  public sgfxVersionRange: VersionNumber[] = [
+    [5, 0, 0], // min
+    [5, 2, 9999], // max
   ];
 
   /**
@@ -34,6 +31,7 @@ export class VersionHelper {
    * @returns {boolean} if there is an update available (unimplemented for now)
    */
   public get currentVersionHasUpdate(): boolean {
+    // TODO: imeplemnt me
     return false;
   }
 
@@ -46,7 +44,7 @@ export class VersionHelper {
 
   /**
    * compares two version numbers
-   * @param {VersionNumber} VerA Version to compare
+   * @param {VersionNumber} verA Version to compare
    * @param {VersionNumber} verB Version to compare against
    * @returns {number} 0 -> equals | -1 -> lower | 1 -> bigger
    */

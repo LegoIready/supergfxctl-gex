@@ -6,7 +6,7 @@ Extension for visualizing [supergfxctl](https://gitlab.com/asus-linux/supergfxct
 
 ## Requirements
 
-* gnome >= 43
+* gnome >= 45
 * [supergfxctl](https://gitlab.com/asus-linux/supergfxctl) >= 5.0.1
 
 ---
@@ -15,8 +15,8 @@ Extension for visualizing [supergfxctl](https://gitlab.com/asus-linux/supergfxct
 
 ### Dependencies
 
-* nodejs >= 16.0.0
-* npm >= 6.14.0
+* nodejs >= 20.10.0
+* npm >= 10.2.0
 
 ### Building (production)
 
