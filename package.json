@@ -1,6 +1,6 @@
 {
   "name": "supergfxctl-gex",
-  "version": "5.1.2",
+  "version": "5.2.1",
   "description": "supergfxctl-gex is a gnome extension for supergfxctl (https://gitlab.com/asus-linux/supergfxctl).",
   "main": "_build/extension.js",
   "dependencies": {
@@ -42,6 +42,11 @@
     "typescript"
   ],
   "author": "Marco Laux",
+  "maintainers": [
+    {
+      "name": "Armas Spann"
+    }
+  ],
   "contributors": [
     {
       "name": "Armas Spann"

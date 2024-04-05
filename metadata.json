@@ -5,6 +5,6 @@
   "uuid-dev": "supergfxctl-gex-dev@asus-linux.org",
   "settings-schema": "org.gnome.shell.extensions.supergfxctl-gex",
   "url": "https://gitlab.com/asus-linux/supergfxctl-gex",
-  "version": "5.1.2",
+  "version": "5.2.1",
   "shell-version": ["45", "46"]
 }
