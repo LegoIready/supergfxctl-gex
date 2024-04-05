@@ -1,0 +1,23 @@
+<gresources>
+  <gresource prefix="/org/gnome/shell/extensions/supergfxctl-gex">
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/actions/reboot-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/apps/supergfxctl-gex-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/dgpu-active-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/dgpu-off-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/dgpu-suspended-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-asusmuxdiscreet-active-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-asusmuxdiscreet-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-compute-active-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-compute-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-egpu-active-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-egpu-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-hybrid-active-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-hybrid-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-integrated-active-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-integrated-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-nvidianomodeset-active-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-nvidianomodeset-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-vfio-active-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/hicolor/scalable/status/gpu-vfio-symbolic.svg</file>
+  </gresource>
+</gresources>
