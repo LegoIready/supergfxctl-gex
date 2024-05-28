@@ -1,7 +1,6 @@
 // @ts-ignore: new import-scheme (GS >=45)
 import Gio from 'gi://Gio';
 
-import * as Log from '../modules/log';
 import { VersionHelper } from './version_helper';
 import { VersionNumber } from '../types/version_number';
 import { LabelType } from '../types/label_type';
@@ -56,7 +55,6 @@ export class LabelHelper {
    * @param {VersionHelper | VersionNumber} vInstatce  VersionHelper OR VersionNumber instance
    */
   constructor(vInstatce: VersionHelper | VersionNumber) {
-    Log.raw('initializing...');
     if (vInstatce instanceof VersionHelper) this.vHelper = vInstatce;
     else this.vHelper = new VersionHelper(vInstatce);
   }

@@ -15,45 +15,51 @@ export class PanelHelper {
   /**
    * shows a notification
    * @param {string} details notification message
-   * @param {string} icon icon (as string)
+   * @param {string} iconName icon-name (as string)
    * @param {ActionType} action should be empty by default
    * @param {UrgencyLevel} urgency the urgency-level of the notification
    */
   public static notify(
     details: string,
-    icon: string,
+    iconName: string,
     action: ActionType = ActionType.None,
-    urgency: UrgencyLevel = UrgencyLevel.Low
+    urgency: UrgencyLevel = UrgencyLevel.Normal
   ): void {
-    const params = { gicon: Resources.Icon.getByName(icon) };
-    const source = new MessageTray.Source('Graphics', icon, params);
-    const notification = new MessageTray.Notification(
-      source,
-      'Graphics',
-      details,
-      params
-    );
+    const icon = Resources.Icon.getByName(iconName);
+    const source = new MessageTray.Source({
+      title: 'SuperGFX',
+      icon: icon,
+      iconName: iconName,
+      policy: new MessageTray.NotificationGenericPolicy(), // default (desktop-)policy
+    });
+    const notification = new MessageTray.Notification({
+      source: source,
+      title: 'Graphics',
+      body: details,
+      gicon: icon,
+      iconName: iconName,
+      isTransient: true,
+    });
 
     Main.messageTray.add(source);
-    notification.setTransient(true);
 
     switch (action) {
       case ActionType.Logout:
-        notification.setUrgency(UrgencyLevel.Critical);
+        notification.urgency = UrgencyLevel.Critical;
         notification.addAction('Log Out Now!', () => {
           Util.spawnCommandLine('gnome-session-quit');
         });
         break;
       case ActionType.Reboot:
-        notification.setUrgency(UrgencyLevel.Critical);
+        notification.urgency = UrgencyLevel.Critical;
         notification.addAction('Reboot Now!', () => {
           Util.spawnCommandLine('shutdown -ar now');
         });
         break;
       default:
-        notification.setUrgency(urgency);
+        notification.urgency = urgency;
     }
 
-    source.showNotification(notification);
+    source.addNotification(notification);
   }
 }

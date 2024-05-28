@@ -27,20 +27,25 @@ export class DBus {
   public connected = false;
 
   constructor(gpuModeToggle: typeof GpuModeToggle) {
+    Log.info('DBus: constructor...');
+
     this.gpuModeToggle = gpuModeToggle;
     this.proxy = new Gio.DBusProxy.makeProxyWrapper(
       Resources.File.DBus('org-supergfxctl-gfx-5', this.gpuModeToggle._exPath)
     )(Gio.DBus.system, 'org.supergfxctl.Daemon', '/org/supergfxctl/Gfx');
+
+    Log.info('DBus: constructed.');
   }
 
   /**
    * Default initializer
    */
   public async initialize(): Promise<void> {
-    // Log.info('DBus: initializing interface...');
+    Log.info('DBus: initializing interface...');
 
     try {
       await this.initLabels();
+      Log.info('DBus: after InitLabels.');
 
       // adjustments if v5.1.1 or above
       if (this.labels.v51 || this.labels.v52) this.sgfxLastState = 7;
@@ -51,6 +56,7 @@ export class DBus {
         this.connected = sup[0].length === this.sgfxSupportedGPUs.length;
       }
 
+      Log.info(`DBus: connection(${this.connected})`);
       if (this.connected) {
         // calling getters to get latest values
         await this.vendor();
@@ -99,7 +105,7 @@ export class DBus {
             'DBus: initializing interface: failed after making the connection!'
           );
         }
-        // Log.info('DBus: initializing interface: completed.');
+        Log.info('DBus: initializing interface: completed.');
       }
     } catch {
       Log.error('DBus: initializing interface: aborted!');
@@ -119,7 +125,7 @@ export class DBus {
     } catch {
       Log.error('DBus: initializing labels: get current version failed!');
     }
-    // Log.info('DBus: initializing labels: done.');
+    // Log.info(`Bus: initializing labels: done.`);
   }
 
   /**

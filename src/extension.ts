@@ -28,6 +28,7 @@ export default class SuperGfxExtension
    * @returns {boolean} enable state
    */
   public enable(): boolean {
+    Log.debug('enable..');
     // @ts-ignore
     globalThis.SGFXGEX_PATH = this.path;
 
@@ -41,6 +42,7 @@ export default class SuperGfxExtension
    * enables the systemMenue (lazy)
    */
   private enableSystemMenuQueued(): boolean {
+    Log.debug('enableSystemMenuQueued..');
     var success = false;
     this.glSourceId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
       if (!Main.panel.statusArea.quickSettings._system)
@@ -57,9 +59,11 @@ export default class SuperGfxExtension
    * enables the system (indicator) menu
    */
   private enableSystemMenu(): boolean {
+    Log.debug('initiliazing..');
+
     this.systemMenu = Main.panel.statusArea.quickSettings;
     if (this.systemMenu === undefined || this.systemMenu === null) {
-      Log.raw('init: system menu is not defined');
+      Log.debug('init: system menu is not defined');
       return false;
     }
 
@@ -70,15 +74,20 @@ export default class SuperGfxExtension
     );
     Gio.resources_register(this.resources);
 
+    Log.debug('init: GpuModeIndicator...');
     this.gpuModeIndicator = new Panel.GpuModeIndicator();
+    Log.debug('init: GpuModeToggle...');
     this.quickToggles = new Panel.GpuModeToggle(this.gpuModeIndicator, this);
 
     // must be populated in any case!
+    Log.debug('init: QuickSettings...');
     this.gpuModeIndicator.quickSettingsItems.push(this.quickToggles);
+    Log.debug('init: Add to QuickSettings...');
     Main.panel.statusArea.quickSettings.addExternalIndicator(
       this.gpuModeIndicator
     );
 
+    Log.debug('init: Set positionin QuickSettings');
     // insert above Background-Processes
     if (this.systemMenu?._backgroundApps?.quickSettingsItems?.at(-1))
       for (const item of this.gpuModeIndicator.quickSettingsItems) {
@@ -88,6 +97,7 @@ export default class SuperGfxExtension
         );
       }
 
+    Log.debug('initilized..');
     return true;
   }
 
@@ -95,6 +105,7 @@ export default class SuperGfxExtension
    * disables/unloads the extension
    */
   public disable(): void {
+    Log.debug('disable..');
     this.quickToggles?.disable();
     this.gpuModeIndicator?.destroy();
     this.quickToggles = null;

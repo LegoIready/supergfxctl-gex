@@ -51,10 +51,18 @@ export class Icon {
 
     try {
       if (iconTheme.has_icon(name) && name !== 'gpu-hybrid-active') {
-        Log.raw('found icon', name);
-        const filename = iconTheme.choose_icon([name], -1, 2).get_filename();
-        Log.raw('found icon - filename', filename);
-        return new Gio.FileIcon({ file: Gio.File.new_for_path(filename) });
+        return Gio.FileIcon.new(Gio.File.new_for_path(
+          // @ts-ignore
+          iconTheme.choose_icon([name], -1, 2).get_filename()
+        ));
+        /* debuggable example (for above):
+          Log.debug('found icon', name);
+          const filename = iconTheme.choose_icon([name], -1, 2).get_filename();
+          Log.debug('found icon - filename', filename);
+          return Gio.FileIcon.new(Gio.File.new_for_path(filename));
+        */
+      } else {
+        Log.debug('icon not found')
       }
     } catch (ex) {
       Log.error('icon loading error', ex);
