@@ -6,8 +6,10 @@ Extension for visualizing [supergfxctl](https://gitlab.com/asus-linux/supergfxct
 
 ## Requirements
 
-* gnome >= 45
+* gnome shell >= 45
 * [supergfxctl](https://gitlab.com/asus-linux/supergfxctl) >= 5.0.1
+
+**Important:** Gnome-Shell <= 44 is no longer supported.
 
 ---
 

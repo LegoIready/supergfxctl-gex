@@ -20,7 +20,7 @@ export function parseLog(
  * @param {any} obj an object to dump (optional)
  */
 export function raw(text: string, obj: any = null) {
-  console.error(parseLog(text, '', obj));
+  console.log(parseLog(text, '', obj));
 }
 
 /**
@@ -29,7 +29,7 @@ export function raw(text: string, obj: any = null) {
  * @param {any} obj an object to dump (optional)
  */
 export function info(text: string, obj: any = null) {
-  console.error(parseLog(text, '[INFO] ', obj));
+  console.info(parseLog(text, '[INFO] ', obj));
 }
 
 /**
@@ -47,7 +47,7 @@ export function error(text: string, e: any = null) {
  * @param {any} obj an object to dump (optional)
  */
 export function warn(text: string, obj: any = null) {
-  console.error(parseLog(text, '[WARN] ', obj));
+  console.warn(parseLog(text, '[WARN] ', obj));
 }
 
 /**
@@ -56,5 +56,5 @@ export function warn(text: string, obj: any = null) {
  * @param {any} obj an object to dump (optional)
  */
 export function debug(text: string, obj: any = null) {
-  console.error(parseLog(text, '[DEBUG] ', obj));
+  console.debug(parseLog(text, '[DEBUG] ', obj));
 }

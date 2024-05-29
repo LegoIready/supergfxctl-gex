@@ -230,6 +230,12 @@ export class LabelHelper {
     return this.get(type, idx) === comp;
   }
 
+  /**
+   *
+   * @param {number} major version to compare
+   * @param {number} minor version to compare
+   * @returns {boolean} true if is in between currentVersion
+   */
   private isVersion(major: number = 5, minor: number = 0): boolean {
     return this.vHelper.isBetween(this.vHelper.currentVersion, [
       [major, minor, 0],

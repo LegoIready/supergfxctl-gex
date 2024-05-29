@@ -43,18 +43,15 @@ export class Icon {
     const iconTheme = new St.IconTheme();
     // @ts-ignore
     iconTheme.prepend_search_path(SGFXGEX_PATH + '/resources/icons');
-    /* TODO: not working as expected..
-    iconTheme.add_resource_path(
-      'resource:///org/gnome/shell/extensions/supergfxctl-gex/icons'
-    );
-    */
 
     try {
       if (iconTheme.has_icon(name) && name !== 'gpu-hybrid-active') {
-        return Gio.FileIcon.new(Gio.File.new_for_path(
-          // @ts-ignore
-          iconTheme.choose_icon([name], -1, 2).get_filename()
-        ));
+        return Gio.FileIcon.new(
+          Gio.File.new_for_path(
+            // @ts-ignore
+            iconTheme.choose_icon([name], -1, 2).get_filename()
+          )
+        );
         /* debuggable example (for above):
           Log.debug('found icon', name);
           const filename = iconTheme.choose_icon([name], -1, 2).get_filename();
@@ -62,7 +59,7 @@ export class Icon {
           return Gio.FileIcon.new(Gio.File.new_for_path(filename));
         */
       } else {
-        Log.debug('icon not found')
+        Log.debug('icon not found');
       }
     } catch (ex) {
       Log.error('icon loading error', ex);

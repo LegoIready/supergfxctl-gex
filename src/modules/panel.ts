@@ -81,16 +81,12 @@ export const GpuModeToggle = GObject.registerClass(
      * reloads the UI if needed (labels, icons, toggles, etc.)
      */
     public refresh(): void {
-      Log.info('Panel: refreshing...');
-
       // avoid race-condition on signal change during init
       if (this._dbus === undefined || this._labels === undefined) {
-        Log.error('Panel: disabeling...');
+        Log.error('Panel: DBus not ready, disabeling extension...');
         this._instance.disable(); // shuts down the extension
         return;
       }
-
-      Log.info('Panel: cleanup...');
 
       this._gpuModeSection.removeAll();
       this._gpuModeItems.clear();
@@ -98,7 +94,6 @@ export const GpuModeToggle = GObject.registerClass(
       const lastState = this._dbus.lastState;
 
       if (this._dbus.connected && this._dbus.supported.length > 0) {
-        Log.info('Panel: connect DBus actions...');
         for (const key in this._dbus.supported) {
           if (Object.prototype.hasOwnProperty.call(this._dbus.supported, key)) {
             const element = this._dbus.supported[key];
@@ -116,7 +111,6 @@ export const GpuModeToggle = GObject.registerClass(
         }
       }
 
-      Log.info('Panel: adding menuitem...');
       this._gpuModeSection.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
       for (const [profile, item] of this._gpuModeItems) {
@@ -127,7 +121,6 @@ export const GpuModeToggle = GObject.registerClass(
         );
       }
 
-      Log.info('Panel: adding popup menu...');
       const powerItem = new PopupMenu.PopupImageMenuItem(
         `dedicated GPU is ${this._labels.get(
           LabelType.Power,
@@ -164,10 +157,8 @@ export const GpuModeToggle = GObject.registerClass(
         this._dbus.lastPowerState
       );
 
-      Log.info('Panel: adding indicator...');
       this.addIndicator();
 
-      Log.info('Panel: setting headers...');
       if (this._labels.gsVersion >= 44) {
         // @ts-ignore: with subtitle
         this.menu.setHeader(
@@ -204,14 +195,12 @@ export const GpuModeToggle = GObject.registerClass(
     public addIndicator(): void {
       if (this._dbus === undefined || this._labels === undefined) return;
 
-      Log.debug('Panel: _gpuModeIndicator.remove_child() ..');
       try {
         this._gpuModeIndicator.remove_child(this._gpuModeIndicator._indicator);
-      } catch (e: any) {
-        Log.error('Panel: _gpuModeIndicator.remove_child() failed!', e);
+      } catch {
+        Log.error('Panel: _gpuModeIndicator.remove_child() failed!');
       }
 
-      Log.debug('Panel: new icon for child actor..');
       this._gpuModeIndicator._indicator.gicon = this._labels.getGpuIcon(
         LabelType.Gfx,
         this._dbus.lastState,
@@ -221,7 +210,6 @@ export const GpuModeToggle = GObject.registerClass(
       this._gpuModeIndicator._indicator.style_class =
         'supergfxctl-gex panel-icon';
 
-      Log.debug('Panel: _gpuModeIndicator.remove_child() ..');
       this._gpuModeIndicator.add_child(this._gpuModeIndicator._indicator);
     }
 
