@@ -231,7 +231,7 @@ export class LabelHelper {
   }
 
   /**
-   *
+   * checks if currentVersion is between supported majon/minur version
    * @param {number} major version to compare
    * @param {number} minor version to compare
    * @returns {boolean} true if is in between currentVersion

@@ -40,32 +40,24 @@ export class Icon {
    * @return {Gio.Icon} A (themed) icon
    */
   public static getByName(name: string): Gio.Icon {
+    // TODO: implement gresource loading
     const iconTheme = new St.IconTheme();
     // @ts-ignore
     iconTheme.prepend_search_path(SGFXGEX_PATH + '/resources/icons');
 
     try {
-      if (iconTheme.has_icon(name) && name !== 'gpu-hybrid-active') {
-        return Gio.FileIcon.new(
-          Gio.File.new_for_path(
-            // @ts-ignore
+      if (iconTheme.has_icon(name)) {
+        return new Gio.FileIcon({
+          file: Gio.File.new_for_path(
             iconTheme.choose_icon([name], -1, 2).get_filename()
-          )
-        );
-        /* debuggable example (for above):
-          Log.debug('found icon', name);
-          const filename = iconTheme.choose_icon([name], -1, 2).get_filename();
-          Log.debug('found icon - filename', filename);
-          return Gio.FileIcon.new(Gio.File.new_for_path(filename));
-        */
+          ),
+        });
       } else {
-        Log.debug('icon not found');
+        Log.error(`icon not found locally: ${name} - try to load themed..`);
       }
     } catch (ex) {
       Log.error('icon loading error', ex);
     }
-
-    Log.raw('icon not found - falling back to themed ones ');
     return new Gio.ThemedIcon({ name: name });
   }
 }

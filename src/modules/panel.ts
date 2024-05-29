@@ -101,10 +101,12 @@ export const GpuModeToggle = GObject.registerClass(
               this._labels.get(LabelType.GfxMenu, element),
               this._labels.getGpuIcon(LabelType.Gfx, element)
             );
+
             // bind click event on mode (switch)
             item.connect('activate', () => {
               if (this._dbus !== undefined) this._dbus.gfxMode(element);
             });
+
             this._gpuModeItems.set(element, item);
             this._gpuModeSection.addMenuItem(item);
           }
@@ -141,13 +143,10 @@ export const GpuModeToggle = GObject.registerClass(
         this._dbus.lastState
       )} (${this._labels.get(LabelType.Power, this._dbus.lastPowerState)})`;
 
-      if (this._labels.gsVersion >= 44) {
-        // @ts-ignore
-        this.title = this._title;
-        // @ts-ignore
-        this.subtitle = title;
-      } // @ts-ignore
-      else this.label = title;
+      // @ts-ignore
+      this.title = this._title;
+      // @ts-ignore
+      this.subtitle = title;
 
       // @ts-ignore
       this.gicon = this._labels.getGpuIcon(
@@ -159,34 +158,19 @@ export const GpuModeToggle = GObject.registerClass(
 
       this.addIndicator();
 
-      if (this._labels.gsVersion >= 44) {
-        // @ts-ignore: with subtitle
-        this.menu.setHeader(
-          // @ts-ignore
-          this.gicon,
-          this._title + ' (SuperGFX)',
-          `Current status: ${this._labels.get(
-            LabelType.GfxMenu,
-            this._dbus.lastState
-          )} (dGPU: ${this._labels.get(
-            LabelType.Power,
-            this._dbus.lastPowerState
-          )})`
-        );
-      } else {
-        // @ts-ignore: no subtitle
-        this.menu.setHeader(
-          // @ts-ignore
-          this.gicon,
-          `Current status: ${this._labels.get(
-            LabelType.GfxMenu,
-            this._dbus.lastState
-          )} (dGPU: ${this._labels.get(
-            LabelType.Power,
-            this._dbus.lastPowerState
-          )})`
-        );
-      }
+      // @ts-ignore: with subtitle
+      this.menu.setHeader(
+        // @ts-ignore
+        this.gicon,
+        this._title + ' (SuperGFX)',
+        `Current status: ${this._labels.get(
+          LabelType.GfxMenu,
+          this._dbus.lastState
+        )} (dGPU: ${this._labels.get(
+          LabelType.Power,
+          this._dbus.lastPowerState
+        )})`
+      );
     }
 
     /**
