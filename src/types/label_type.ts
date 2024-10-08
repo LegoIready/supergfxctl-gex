@@ -1,3 +1,6 @@
+/**
+ * Available label types
+ */
 export const enum LabelType {
   Gfx,
   GfxMenu,

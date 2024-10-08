@@ -59,7 +59,7 @@ export default class SuperGfxExtension
   private enableSystemMenu(): boolean {
     this.systemMenu = Main.panel.statusArea.quickSettings;
     if (this.systemMenu === undefined || this.systemMenu === null) {
-      Log.raw('init: system menu is not defined');
+      Log.error('init: system menu is not defined');
       return false;
     }
 

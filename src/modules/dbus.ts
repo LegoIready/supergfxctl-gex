@@ -37,8 +37,6 @@ export class DBus {
    * Default initializer
    */
   public async initialize(): Promise<void> {
-    // Log.info('DBus: initializing interface...');
-
     try {
       await this.initLabels();
 
@@ -110,7 +108,6 @@ export class DBus {
    * initializes the labels (needed for version compatibility)
    */
   public async initLabels(): Promise<void> {
-    // Log.info('DBus: initializing labels...');
     try {
       // instanciate with a version, instead of a VersionHelper instance
       this.labels = new LabelHelper(
@@ -119,7 +116,6 @@ export class DBus {
     } catch {
       Log.error('DBus: initializing labels: get current version failed!');
     }
-    // Log.info('DBus: initializing labels: done.');
   }
 
   /**

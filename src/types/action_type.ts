@@ -1,3 +1,6 @@
+/**
+ * Available DBus-triggered action types
+ */
 export const enum ActionType {
   Logout,
   Reboot,

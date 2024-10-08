@@ -1,7 +1,6 @@
 // @ts-ignore: new import-scheme (GS >=45)
 import Gio from 'gi://Gio';
 
-import * as Log from '../modules/log';
 import { VersionHelper } from './version_helper';
 import { VersionNumber } from '../types/version_number';
 import { LabelType } from '../types/label_type';
@@ -56,7 +55,6 @@ export class LabelHelper {
    * @param {VersionHelper | VersionNumber} vInstatce  VersionHelper OR VersionNumber instance
    */
   constructor(vInstatce: VersionHelper | VersionNumber) {
-    Log.raw('initializing...');
     if (vInstatce instanceof VersionHelper) this.vHelper = vInstatce;
     else this.vHelper = new VersionHelper(vInstatce);
   }
@@ -232,6 +230,12 @@ export class LabelHelper {
     return this.get(type, idx) === comp;
   }
 
+  /**
+   * checks if currentVersion is between supported majon/minur version
+   * @param {number} major version to compare
+   * @param {number} minor version to compare
+   * @returns {boolean} true if is in between currentVersion
+   */
   private isVersion(major: number = 5, minor: number = 0): boolean {
     return this.vHelper.isBetween(this.vHelper.currentVersion, [
       [major, minor, 0],
