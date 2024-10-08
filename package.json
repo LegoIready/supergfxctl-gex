@@ -5,11 +5,11 @@
   "main": "_build/extension.js",
   "dependencies": {
     "npm-run-all": "~4.1.5",
-    "typescript": "~5.4.4"
+    "typescript": "~5.6.2"
   },
   "devDependencies": {
     "@gi-types/shell": "~0.1.6",
-    "typedoc": "~0.25.12"
+    "typedoc": "~0.26.8"
   },
   "scripts": {
     "build:clean": "rm -rf _build && rm -rf target",
@@ -41,15 +41,10 @@
     "supergfxctl",
     "typescript"
   ],
-  "author": "Marco Laux",
-  "maintainers": [
-    {
-      "name": "Armas Spann"
-    }
-  ],
+  "author": "Armas Spann",
   "contributors": [
     {
-      "name": "Armas Spann"
+      "name": "Marco Laux"
     }
   ],
   "license": "MPL-2",
