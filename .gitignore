@@ -9,3 +9,6 @@ node_modules
 package-lock.json
 *.back
 *.gvdesign
+.gitlab-ci.yaml
+.prettierrc
+*.code-workspace
